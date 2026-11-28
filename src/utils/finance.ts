@@ -3,6 +3,9 @@ import { LoyaltyTier, User } from '../types';
 export const BASE_PUBLICATION_PRICE = 29.99;
 export const LOYALTY_ACTIVATION_PRICE = 39.99;
 export const EXP_PER_DOSSIER = 10;
+export const SILVER_EXP_THRESHOLD = 20; // 2 dossiers publiés
+export const GOLD_EXP_THRESHOLD = 40; // 4 dossiers publiés
+export const DIAMOND_EXP_THRESHOLD = 60; // 6 dossiers publiés
 export const PROMO_PERIOD_ACTIVE =
   String(import.meta.env.VITE_PROMO_PERIOD_ACTIVE || '').toLowerCase() === 'true';
 export const DIAMOND_PROMO_DISCOUNT_PCT = 50;
@@ -29,7 +32,7 @@ export function applyOwnerGoldStatus(user: User): User {
     return {
       ...user,
       loyaltyActive: true,
-      loyaltyExp: Math.max(120, user.loyaltyExp || 0),
+      loyaltyExp: Math.max(DIAMOND_EXP_THRESHOLD, user.loyaltyExp || 0),
       loyaltyActivatedAt: user.loyaltyActivatedAt || new Date().toLocaleDateString('fr-FR'),
     };
   }
@@ -84,29 +87,29 @@ export function getLoyaltyStatus(user?: User | null): LoyaltyStatus {
   let badgeTitle = 'Membre Vérifié';
   let discountPct = PROMO_PERIOD_ACTIVE ? 15 : 10;
   let nextTierLabel: string | null = 'Silver (-17 %)';
-  let nextTierExp: number | null = 30;
+  let nextTierExp: number | null = SILVER_EXP_THRESHOLD;
 
-  if (exp >= 120) {
+  if (exp >= DIAMOND_EXP_THRESHOLD) {
     tier = 'diamond';
     label = 'Diamond';
     badgeTitle = 'Membre Prestigieux Officiel';
     discountPct = PROMO_PERIOD_ACTIVE ? DIAMOND_PROMO_DISCOUNT_PCT : 35;
     nextTierLabel = null;
     nextTierExp = null;
-  } else if (exp >= 60) {
+  } else if (exp >= GOLD_EXP_THRESHOLD) {
     tier = 'gold';
     label = 'Gold';
     badgeTitle = 'Membre Précieux';
     discountPct = PROMO_PERIOD_ACTIVE ? 30 : 23;
     nextTierLabel = 'Diamond (-35 % permanents + promos jusqu’à -50 %)';
-    nextTierExp = 120;
-  } else if (exp >= 30) {
+    nextTierExp = DIAMOND_EXP_THRESHOLD;
+  } else if (exp >= SILVER_EXP_THRESHOLD) {
     tier = 'silver';
     label = 'Silver';
     badgeTitle = 'Membre Fidèle';
     discountPct = PROMO_PERIOD_ACTIVE ? 22 : 17;
     nextTierLabel = 'Gold (-23 %)';
-    nextTierExp = 60;
+    nextTierExp = GOLD_EXP_THRESHOLD;
   }
 
   const isDiamond = tier === 'diamond';

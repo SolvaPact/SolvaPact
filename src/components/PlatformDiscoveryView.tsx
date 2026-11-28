@@ -474,12 +474,12 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
 
             <div className="p-5 rounded-2xl bg-slate-800/55 border border-slate-300/35 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-black text-slate-200 uppercase">Palier Silver · 30 EXP</span>
+                <span className="font-black text-slate-200 uppercase">Palier Silver · 20 EXP</span>
                 <span className="font-mono font-bold text-slate-100">-17 %</span>
               </div>
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300 block leading-none">
-                  Membre Fidèle · 3 dossiers
+                  Membre Fidèle · 2 dossiers
                 </span>
                 <p className="text-sm font-bold text-white mt-0.5 inline-flex items-center gap-1.5">
                   <span>Badge vérifié Silver</span>
@@ -487,18 +487,18 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
                 </p>
               </div>
               <p className="text-slate-200/85 leading-relaxed">
-                À 30 EXP (3 dossiers publiés), bénéficiez de -17 % sur chaque publication ({formatEuro(24.89)}).
+                À 20 EXP (2 dossiers publiés), bénéficiez de -17 % sur chaque publication ({formatEuro(24.89)}).
               </p>
             </div>
 
             <div className="p-5 rounded-2xl bg-amber-950/45 border border-amber-400/35 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-black text-amber-300 uppercase">Palier Gold · 60 EXP</span>
+                <span className="font-black text-amber-300 uppercase">Palier Gold · 40 EXP</span>
                 <span className="font-mono font-bold text-amber-200">-23 %</span>
               </div>
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300 block leading-none">
-                  Membre Précieux · 6 dossiers
+                  Membre Précieux · 4 dossiers
                 </span>
                 <p className="text-sm font-bold text-white mt-0.5 inline-flex items-center gap-1.5">
                   <span>Badge vérifié Gold</span>
@@ -506,18 +506,18 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
                 </p>
               </div>
               <p className="text-slate-200/85 leading-relaxed">
-                À 60 EXP (6 dossiers publiés), obtenez -23 % permanents sur toutes vos publications ({formatEuro(23.09)}).
+                À 40 EXP (4 dossiers publiés), obtenez -23 % permanents sur toutes vos publications ({formatEuro(23.09)}).
               </p>
             </div>
 
             <div className="p-5 rounded-2xl bg-cyan-950/55 border border-cyan-400/45 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-black text-cyan-300 uppercase">Palier Diamond · 120 EXP</span>
+                <span className="font-black text-cyan-300 uppercase">Palier Diamond · 60 EXP</span>
                 <span className="font-mono font-extrabold text-cyan-200">-35 %</span>
               </div>
               <div>
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 block leading-none">
-                  Membre Prestigieux Officiel · 12 dossiers
+                  Membre Prestigieux Officiel · 6 dossiers
                 </span>
                 <p className="text-sm font-extrabold text-white mt-0.5 inline-flex items-center gap-1.5">
                   <span>Coche bleue officielle</span>
@@ -525,7 +525,7 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
                 </p>
               </div>
               <p className="text-cyan-50/90 leading-relaxed">
-                À 120 EXP (12 dossiers) : <strong className="text-white">-35 %</strong> ({formatEuro(19.49)}), <strong className="text-white">réduction encore plus grande jusqu&apos;à -50 % ({formatEuro(14.99)}) pendant les périodes de réduction</strong>, mise en avant &amp; support prioritaires.
+                À 60 EXP (6 dossiers) : <strong className="text-white">-35 %</strong> ({formatEuro(19.49)}), <strong className="text-white">réduction encore plus grande jusqu&apos;à -50 % ({formatEuro(14.99)}) pendant les périodes de réduction</strong>, mise en avant &amp; support prioritaires.
               </p>
             </div>
           </div>

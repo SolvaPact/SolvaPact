@@ -748,7 +748,7 @@ export const HelpView: React.FC<HelpViewProps> = ({
               Comment fonctionne le Compte Fidélité à {formatEuro(LOYALTY_ACTIVATION_PRICE)} ?
             </h4>
             <p className="text-slate-600 leading-relaxed text-xs">
-              Pour un paiement unique de {formatEuro(LOYALTY_ACTIVATION_PRICE)}, chaque dossier publié vous rapporte <strong>+{EXP_PER_DOSSIER} EXP</strong> : 0 EXP dès l&apos;activation = Bronze (Membre Vérifié, -10 %), 30 EXP / 3 dossiers = Silver (Membre Fidèle, -17 %), 60 EXP / 6 dossiers = Gold (Membre Précieux, -23 %), 120 EXP / 12 dossiers = <strong>Diamond (Membre Prestigieux Officiel, -35 % soit 19,49 €, réduction encore plus grande jusqu&apos;à -50 % pendant les périodes de réduction, mise en avant et support prioritaires)</strong>.
+              Pour un paiement unique de {formatEuro(LOYALTY_ACTIVATION_PRICE)}, chaque dossier publié vous rapporte <strong>+{EXP_PER_DOSSIER} EXP</strong> : 0 EXP dès l&apos;activation = Bronze (Membre Vérifié, -10 %), 20 EXP / 2 dossiers = Silver (Membre Fidèle, -17 %), 40 EXP / 4 dossiers = Gold (Membre Précieux, -23 %), 60 EXP / 6 dossiers = <strong>Diamond (Membre Prestigieux Officiel, -35 % soit 19,49 €, réduction encore plus grande jusqu&apos;à -50 % pendant les périodes de réduction, mise en avant et support prioritaires)</strong>.
             </p>
           </div>
 

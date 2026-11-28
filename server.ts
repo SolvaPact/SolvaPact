@@ -265,9 +265,9 @@ FORMAT D'ÉCRITURE OBLIGATOIRE : Rédige toujours en texte clair, naturel et agr
 5. Compte Fidélité SolvaPact (39,99 € en une seule fois à vie) :
    - Chaque dossier publié rapporte +10 EXP.
    - Palier Bronze (de base dès l'activation, 0 EXP, titre « Membre Vérifié ») : -10 % sur la publication (soit 26,99 €) et un badge vérifié Bronze (coche) affiché à côté du nom du compte.
-   - Palier Silver (30 EXP, soit 3 dossiers publiés, titre « Membre Fidèle ») : -17 % sur la publication (soit 24,89 €) et un badge vérifié Silver (coche) affiché à côté du nom du compte.
-   - Palier Gold (60 EXP, soit 6 dossiers publiés, titre « Membre Précieux ») : -23 % sur la publication (soit 23,09 €) et un badge vérifié Gold (coche) affiché à côté du nom du compte.
-   - Palier Diamond (120 EXP, soit 12 dossiers publiés, titre « Membre Prestigieux Officiel ») : -35 % permanents sur la publication (soit 19,49 €), des réductions encore plus grandes (jusqu'à -50 %, soit 14,99 €) pendant les périodes de réduction, mise en avant prioritaire des dossiers en tête de liste, support humain prioritaire, et la coche bleue officielle Diamond affichée à côté du nom du compte.
+   - Palier Silver (20 EXP, soit 2 dossiers publiés, titre « Membre Fidèle ») : -17 % sur la publication (soit 24,89 €) et un badge vérifié Silver (coche) affiché à côté du nom du compte.
+   - Palier Gold (40 EXP, soit 4 dossiers publiés, titre « Membre Précieux ») : -23 % sur la publication (soit 23,09 €) et un badge vérifié Gold (coche) affiché à côté du nom du compte.
+   - Palier Diamond (60 EXP, soit 6 dossiers publiés, titre « Membre Prestigieux Officiel ») : -35 % permanents sur la publication (soit 19,49 €), des réductions encore plus grandes (jusqu'à -50 %, soit 14,99 €) pendant les périodes de réduction, mise en avant prioritaire des dossiers en tête de liste, support humain prioritaire, et la coche bleue officielle Diamond affichée à côté du nom du compte.
 6. Cadre légal, réseaux sociaux & contact officiel :
    - Les accords conclus entre membres sont formalisés sous seing privé (force obligatoire des conventions civiles et commerciales).
    - Réseaux sociaux officiels (actualités, conseils et retours d'expérience bienvenus) : Instagram (@solvapact), Facebook (Solva Pact) et LinkedIn (Solva Pact).
@@ -472,7 +472,7 @@ async function fetchUserLoyaltyFromFirestore(
 ): Promise<ServerUserLoyalty> {
   const isVerifiedOwner = user.emailVerified && isOwnerEmail(user.email);
   const defaultState: ServerUserLoyalty = isVerifiedOwner
-    ? { loyaltyActive: true, loyaltyExp: 120, diamondPublicationsCount: 0 }
+    ? { loyaltyActive: true, loyaltyExp: 60, diamondPublicationsCount: 0 }
     : { loyaltyActive: false, loyaltyExp: 0, diamondPublicationsCount: 0 };
 
   try {
@@ -518,7 +518,7 @@ async function fetchUserLoyaltyFromFirestore(
 
     return {
       loyaltyActive: active,
-      loyaltyExp: isVerifiedOwner ? Math.max(120, exp) : exp,
+      loyaltyExp: isVerifiedOwner ? Math.max(60, exp) : exp,
       diamondPublicationsCount: count,
     };
   } catch (err) {
@@ -1753,9 +1753,9 @@ ${stepFormat}`;
 
       let discountPct = 0;
       if (isActive) {
-        if (exp >= 120) discountPct = isPromoPeriod ? 50 : 35;
-        else if (exp >= 60) discountPct = isPromoPeriod ? 30 : 23;
-        else if (exp >= 30) discountPct = isPromoPeriod ? 22 : 17;
+        if (exp >= 60) discountPct = isPromoPeriod ? 50 : 35;
+        else if (exp >= 40) discountPct = isPromoPeriod ? 30 : 23;
+        else if (exp >= 20) discountPct = isPromoPeriod ? 22 : 17;
         else discountPct = isPromoPeriod ? 15 : 10;
       }
       authoritativeAmount = Math.round(basePrice * (1 - discountPct / 100) * 100) / 100;

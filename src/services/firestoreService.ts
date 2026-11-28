@@ -28,7 +28,13 @@ import {
   SatisfactionReview,
   User,
 } from '../types';
-import { applyOwnerGoldStatus, isOwnerGoldEmail } from '../utils/finance';
+import {
+  DIAMOND_EXP_THRESHOLD,
+  GOLD_EXP_THRESHOLD,
+  SILVER_EXP_THRESHOLD,
+  applyOwnerGoldStatus,
+  isOwnerGoldEmail,
+} from '../utils/finance';
 
 function formatTimestampFr(ts: unknown, fallback?: string): string {
   if (ts instanceof Timestamp) {
@@ -141,7 +147,7 @@ export async function createOrSyncUserProfile(
     role: profileData.role === 'investisseur' ? 'investisseur' : 'demandeur',
     city: clampStr(profileData.city, 80, 'Antananarivo'),
     loyaltyActive: isOwner ? true : false,
-    loyaltyExp: isOwner ? 120 : 0,
+    loyaltyExp: isOwner ? DIAMOND_EXP_THRESHOLD : 0,
     diamondPublicationsCount: 0,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -269,11 +275,11 @@ export async function syncInvestorDirectoryEntry(user: User): Promise<void> {
   if (!contactEmail || !contactEmail.includes('@')) return;
 
   const loyaltyTier: LoyaltyTier = user.loyaltyActive
-    ? (user.loyaltyExp || 0) >= 120
+    ? (user.loyaltyExp || 0) >= DIAMOND_EXP_THRESHOLD
       ? 'diamond'
-      : (user.loyaltyExp || 0) >= 60
+      : (user.loyaltyExp || 0) >= GOLD_EXP_THRESHOLD
       ? 'gold'
-      : (user.loyaltyExp || 0) >= 30
+      : (user.loyaltyExp || 0) >= SILVER_EXP_THRESHOLD
       ? 'silver'
       : 'bronze'
     : 'none';

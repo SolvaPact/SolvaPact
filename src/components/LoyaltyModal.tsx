@@ -2,8 +2,11 @@ import React, { useState } from 'react';
 import { InvoiceData, User } from '../types';
 import {
   BASE_PUBLICATION_PRICE,
+  DIAMOND_EXP_THRESHOLD,
   EXP_PER_DOSSIER,
+  GOLD_EXP_THRESHOLD,
   LOYALTY_ACTIVATION_PRICE,
+  SILVER_EXP_THRESHOLD,
   formatEuro,
   getLoyaltyNameColorClass,
   getLoyaltyStatus,
@@ -48,7 +51,7 @@ export const LoyaltyModal: React.FC<LoyaltyModalProps> = ({
   if (!isOpen) return null;
 
   const loyalty = getLoyaltyStatus(currentUser);
-  const progressPct = Math.min(100, Math.round((loyalty.exp / 120) * 100));
+  const progressPct = Math.min(100, Math.round((loyalty.exp / DIAMOND_EXP_THRESHOLD) * 100));
   const accountColorDark = getLoyaltyNameColorClass(loyalty.tier, true);
 
   const modalBorderClass =
@@ -200,7 +203,7 @@ export const LoyaltyModal: React.FC<LoyaltyModalProps> = ({
                     : 'Statut actuel : Compte Standard (Non activé)'}
                 </span>
                 <span className="font-mono font-bold text-cyan-300 shrink-0">
-                  {loyalty.exp} / 120 EXP
+                  {loyalty.exp} / {DIAMOND_EXP_THRESHOLD} EXP
                 </span>
               </div>
 
@@ -215,14 +218,14 @@ export const LoyaltyModal: React.FC<LoyaltyModalProps> = ({
                 <span className={loyalty.active ? 'text-orange-300 font-bold' : ''}>
                   0 · Bronze (Base · -10 %)
                 </span>
-                <span className={loyalty.exp >= 30 ? 'text-slate-100 font-bold' : ''}>
-                  30 · Silver (3 dossiers · -17 %)
+                <span className={loyalty.exp >= SILVER_EXP_THRESHOLD ? 'text-slate-100 font-bold' : ''}>
+                  20 · Silver (2 dossiers · -17 %)
                 </span>
-                <span className={loyalty.exp >= 60 ? 'text-amber-300 font-bold' : ''}>
-                  60 · Gold (6 dossiers · -23 %)
+                <span className={loyalty.exp >= GOLD_EXP_THRESHOLD ? 'text-amber-300 font-bold' : ''}>
+                  40 · Gold (4 dossiers · -23 %)
                 </span>
-                <span className={loyalty.exp >= 120 ? 'text-cyan-300 font-extrabold sm:text-right' : 'sm:text-right'}>
-                  120 · Diamond (12 dossiers · -35 %)
+                <span className={loyalty.exp >= DIAMOND_EXP_THRESHOLD ? 'text-cyan-300 font-extrabold sm:text-right' : 'sm:text-right'}>
+                  60 · Diamond (6 dossiers · -35 %)
                 </span>
               </div>
             </div>
@@ -263,7 +266,7 @@ export const LoyaltyModal: React.FC<LoyaltyModalProps> = ({
               >
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-slate-200">Silver</span>
-                  <span className="font-mono text-[11px] font-bold text-slate-200">30 EXP · 3 dossiers</span>
+                  <span className="font-mono text-[11px] font-bold text-slate-200">20 EXP · 2 dossiers</span>
                 </div>
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300 block leading-none">
@@ -288,7 +291,7 @@ export const LoyaltyModal: React.FC<LoyaltyModalProps> = ({
               >
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-amber-300">Gold</span>
-                  <span className="font-mono text-[11px] font-bold text-amber-200">60 EXP · 6 dossiers</span>
+                  <span className="font-mono text-[11px] font-bold text-amber-200">40 EXP · 4 dossiers</span>
                 </div>
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300 block leading-none">
@@ -313,7 +316,7 @@ export const LoyaltyModal: React.FC<LoyaltyModalProps> = ({
               >
                 <div className="flex items-center justify-between">
                   <span className="font-extrabold text-cyan-300">Diamond</span>
-                  <span className="font-mono text-[11px] font-extrabold text-cyan-200">120 EXP · 12 dossiers</span>
+                  <span className="font-mono text-[11px] font-extrabold text-cyan-200">60 EXP · 6 dossiers</span>
                 </div>
                 <div>
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 block leading-none">
