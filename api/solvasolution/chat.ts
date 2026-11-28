@@ -100,9 +100,10 @@ export default async function handler(req: any, res: any) {
     const parsedBody =
       typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
 
-    const { message, history, userContext } = parsedBody as {
+    const { message, history, userContext, language } = parsedBody as {
       message?: string;
       history?: ChatTurn[];
+      language?: 'fr' | 'en' | 'mg';
       userContext?: { name?: string; profession?: string; loyaltyTier?: string; exp?: number };
     };
 
@@ -137,7 +138,14 @@ export default async function handler(req: any, res: any) {
         ? val.replace(/[\r\n]+/g, ' ').trim().slice(0, 60) || fallback
         : fallback;
 
-    const contextNote = userContext?.name
+    const languageNote =
+      language === 'en'
+        ? '\nLANGUE OBLIGATOIRE DE RÉPONSE : Réponds intégralement en anglais (English), clairement et naturellement.'
+        : language === 'mg'
+        ? '\nLANGUE OBLIGATOIRE DE RÉPONSE : Réponds intégralement en malgache (Malagasy), mazava sy mahafinaritra.'
+        : '\nLANGUE OBLIGATOIRE DE RÉPONSE : Réponds en français.';
+
+    const contextNote = (userContext?.name
       ? `\nContexte de la session actuelle (usage privé pour personnaliser ton accueil uniquement) : Prénom/Nom=${sanitizeField(
           userContext.name,
           'Membre'
@@ -148,7 +156,7 @@ export default async function handler(req: any, res: any) {
           userContext.loyaltyTier,
           'Standard'
         )}, EXP=${Math.max(0, Number(userContext.exp) || 0)}.`
-      : '';
+      : '') + languageNote;
 
     const rawTurns = [
       ...(Array.isArray(history) ? history.slice(-8) : [])

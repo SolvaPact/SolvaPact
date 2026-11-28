@@ -3,6 +3,9 @@ export type DossierType = 'investissement' | 'autre';
 export type InvestmentReturnMode = 'remboursement' | 'parts_sociales' | 'redevance_ca' | 'hybride';
 
 export interface ProjectDetails {
+  projectCountry?: string;
+  projectRegion?: string;
+  projectCity?: string;
   projectStage?: string;
   legalStructure?: string;
   ownContribution?: number;
@@ -11,6 +14,10 @@ export interface ProjectDetails {
   projectedRevenue?: string;
   equityExitNote?: string;
   employmentTenure?: string;
+  teamSize?: string;
+  targetCustomers?: string;
+  existingTraction?: string;
+  repaymentOrExitPlan?: string;
 }
 
 export interface VerifiedCompanyInfo {
@@ -34,9 +41,14 @@ export interface ApplicantInfo {
   email?: string;
   phone?: string;
   pseudonym: string;
+  nationality?: string;
+  country?: string;
   city: string;
   postalCode?: string;
   profession: string;
+  experienceYears?: number;
+  bioSummary?: string;
+  legalStatusOrStructure?: string;
   monthlyIncome: number;
   existingCharges: number;
   verifiedIdentity: boolean;
@@ -104,7 +116,11 @@ export interface User {
   age?: number;
   email: string;
   role: 'demandeur' | 'investisseur';
+  nationality?: string;
+  country?: string;
   profession?: string;
+  experienceYears?: number;
+  bioSummary?: string;
   city: string;
   postalCode?: string;
   phone?: string;
@@ -117,8 +133,11 @@ export interface User {
   diamondPublicationsCount?: number;
   investorDirectoryConsent?: boolean;
   investorContactEmail?: string;
+  investorType?: string;
   investorFocus?: string;
   investorTicketRange?: string;
+  investorPreferredZones?: string;
+  investorPreferredStructures?: string;
   investorBio?: string;
   investorConsentAt?: string;
 }
@@ -126,12 +145,18 @@ export interface User {
 export interface InvestorDirectoryEntry {
   uid: string;
   displayName: string;
+  nationality?: string;
+  country?: string;
   city: string;
   profession?: string;
+  investorType?: string;
+  experienceYears?: number;
   contactEmail: string;
   contactPhone?: string;
   investmentFocus?: string;
   ticketRange?: string;
+  preferredZones?: string;
+  preferredStructures?: string;
   bio?: string;
   loyaltyTier?: LoyaltyTier;
   consentGiven: boolean;
@@ -146,7 +171,11 @@ export interface DirectSubmission {
   senderName: string;
   senderEmail: string;
   senderPhone?: string;
+  senderNationality?: string;
+  senderCountry?: string;
   senderCity: string;
+  senderProfession?: string;
+  senderBio?: string;
   investorUid: string;
   investorName: string;
   investorEmail: string;
@@ -154,10 +183,15 @@ export interface DirectSubmission {
   dossierTitle: string;
   dossierType: DossierType;
   category: string;
+  projectCountry?: string;
+  projectCity?: string;
+  projectStage?: string;
   amountRequested: number;
   termMonths: number;
   investmentReturnMode?: InvestmentReturnMode;
   equityPercentage?: number;
+  useOfFunds?: string;
+  guaranteeSummary?: string;
   dossierSummary: string;
   personalMessage: string;
   status: 'envoye' | 'consulte' | 'interesse' | 'archive';

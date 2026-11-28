@@ -192,6 +192,9 @@ export default async function handler(req: any, res: any) {
         equityPercentage?: number;
         counterpartSummary?: string;
         projectDetails?: {
+          projectCountry?: string;
+          projectRegion?: string;
+          projectCity?: string;
           projectStage?: string;
           legalStructure?: string;
           ownContribution?: number;
@@ -199,6 +202,10 @@ export default async function handler(req: any, res: any) {
           timeline?: string;
           projectedRevenue?: string;
           employmentTenure?: string;
+          teamSize?: string;
+          targetCustomers?: string;
+          existingTraction?: string;
+          repaymentOrExitPlan?: string;
         };
         monthlyIncome?: number;
         existingCharges?: number;
@@ -302,12 +309,19 @@ export default async function handler(req: any, res: any) {
       ctx.investmentReturnMode ? `Mode de contrepartie=${ctx.investmentReturnMode}` : '',
       typeof ctx.equityPercentage === 'number' && ctx.equityPercentage > 0 ? `Parts ou partage=${ctx.equityPercentage}%` : '',
       ctx.counterpartSummary ? `Modalités=${ctx.counterpartSummary}` : '',
+      pd.projectCity || pd.projectRegion || pd.projectCountry
+        ? `Lieu du projet=${[pd.projectCity, pd.projectRegion, pd.projectCountry].filter(Boolean).join(', ')}`
+        : '',
       pd.projectStage ? `Stade=${pd.projectStage}` : '',
       pd.legalStructure ? `Structure=${pd.legalStructure}` : '',
+      pd.teamSize ? `Équipe=${pd.teamSize}` : '',
+      pd.targetCustomers ? `Clientèle cible=${pd.targetCustomers}` : '',
+      pd.existingTraction ? `Traction existante=${pd.existingTraction}` : '',
       typeof pd.ownContribution === 'number' && pd.ownContribution > 0 ? `Apport personnel=${pd.ownContribution} €` : '',
       pd.useOfFunds ? `Affectation fonds=${pd.useOfFunds}` : '',
       pd.timeline ? `Calendrier=${pd.timeline}` : '',
       pd.projectedRevenue ? `Retombées prévues=${pd.projectedRevenue}` : '',
+      pd.repaymentOrExitPlan ? `Plan de remboursement ou sortie=${pd.repaymentOrExitPlan}` : '',
       pd.employmentTenure ? `Ancienneté/expérience=${pd.employmentTenure}` : '',
     ]
       .filter(Boolean)

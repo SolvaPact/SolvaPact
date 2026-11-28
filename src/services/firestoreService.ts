@@ -74,6 +74,10 @@ export async function fetchUserProfile(uid: string): Promise<User | null> {
       email: String(data.email || ''),
       phone: typeof data.phone === 'string' ? data.phone : undefined,
       profession: typeof data.profession === 'string' ? data.profession : undefined,
+      nationality: typeof data.nationality === 'string' && data.nationality ? data.nationality : undefined,
+      country: typeof data.country === 'string' && data.country ? data.country : undefined,
+      experienceYears: typeof data.experienceYears === 'number' ? data.experienceYears : undefined,
+      bioSummary: typeof data.bioSummary === 'string' && data.bioSummary ? data.bioSummary : undefined,
       role: data.role === 'investisseur' ? 'investisseur' : 'demandeur',
       city: String(data.city || 'Antananarivo'),
       postalCode: typeof data.postalCode === 'string' ? data.postalCode : undefined,
@@ -92,9 +96,19 @@ export async function fetchUserProfile(uid: string): Promise<User | null> {
           : undefined,
       investorContactEmail:
         typeof data.investorContactEmail === 'string' ? data.investorContactEmail : undefined,
+      investorType:
+        typeof data.investorType === 'string' && data.investorType ? data.investorType : undefined,
       investorFocus: typeof data.investorFocus === 'string' ? data.investorFocus : undefined,
       investorTicketRange:
         typeof data.investorTicketRange === 'string' ? data.investorTicketRange : undefined,
+      investorPreferredZones:
+        typeof data.investorPreferredZones === 'string' && data.investorPreferredZones
+          ? data.investorPreferredZones
+          : undefined,
+      investorPreferredStructures:
+        typeof data.investorPreferredStructures === 'string' && data.investorPreferredStructures
+          ? data.investorPreferredStructures
+          : undefined,
       investorBio: typeof data.investorBio === 'string' ? data.investorBio : undefined,
       investorConsentAt:
         typeof data.investorConsentAt === 'string' ? data.investorConsentAt : undefined,
@@ -137,6 +151,15 @@ export async function createOrSyncUserProfile(
   if (lastName) payload.lastName = lastName;
   if (profileData.phone) payload.phone = clampStr(profileData.phone, 32);
   if (profileData.profession) payload.profession = clampStr(profileData.profession, 100);
+  if (profileData.nationality) payload.nationality = clampStr(profileData.nationality, 80);
+  if (profileData.country) payload.country = clampStr(profileData.country, 80);
+  if (
+    typeof profileData.experienceYears === 'number' &&
+    Number.isFinite(profileData.experienceYears)
+  ) {
+    payload.experienceYears = Math.min(80, Math.max(0, Math.round(profileData.experienceYears)));
+  }
+  if (profileData.bioSummary) payload.bioSummary = clampStr(profileData.bioSummary, 600);
   if (profileData.postalCode) payload.postalCode = clampStr(profileData.postalCode, 16);
   if (profileData.reasonForJoining) {
     payload.reasonForJoining = clampStr(profileData.reasonForJoining, 200);
@@ -150,11 +173,20 @@ export async function createOrSyncUserProfile(
   if (profileData.investorContactEmail) {
     payload.investorContactEmail = clampStr(profileData.investorContactEmail, 160);
   }
+  if (profileData.investorType) {
+    payload.investorType = clampStr(profileData.investorType, 80);
+  }
   if (profileData.investorFocus) {
     payload.investorFocus = clampStr(profileData.investorFocus, 160);
   }
   if (profileData.investorTicketRange) {
     payload.investorTicketRange = clampStr(profileData.investorTicketRange, 80);
+  }
+  if (profileData.investorPreferredZones) {
+    payload.investorPreferredZones = clampStr(profileData.investorPreferredZones, 160);
+  }
+  if (profileData.investorPreferredStructures) {
+    payload.investorPreferredStructures = clampStr(profileData.investorPreferredStructures, 160);
   }
   if (profileData.investorBio) {
     payload.investorBio = clampStr(profileData.investorBio, 600);
@@ -177,6 +209,11 @@ export async function createOrSyncUserProfile(
       email: String(fbUser.email || ''),
       phone: profileData.phone,
       profession: profileData.profession,
+      nationality: profileData.nationality,
+      country: profileData.country,
+      experienceYears:
+        typeof payload.experienceYears === 'number' ? (payload.experienceYears as number) : undefined,
+      bioSummary: profileData.bioSummary,
       role: payload.role as 'demandeur' | 'investisseur',
       city: String(payload.city),
       postalCode: profileData.postalCode,
@@ -189,8 +226,11 @@ export async function createOrSyncUserProfile(
       diamondPublicationsCount: 0,
       investorDirectoryConsent: profileData.investorDirectoryConsent,
       investorContactEmail: profileData.investorContactEmail,
+      investorType: profileData.investorType,
       investorFocus: profileData.investorFocus,
       investorTicketRange: profileData.investorTicketRange,
+      investorPreferredZones: profileData.investorPreferredZones,
+      investorPreferredStructures: profileData.investorPreferredStructures,
       investorBio: profileData.investorBio,
       investorConsentAt: profileData.investorConsentAt,
     });
@@ -257,10 +297,22 @@ export async function syncInvestorDirectoryEntry(user: User): Promise<void> {
       active: true,
       updatedAt: serverTimestamp(),
     };
+    payload.nationality = user.nationality ? clampStr(user.nationality, 80) : '';
+    payload.country = user.country ? clampStr(user.country, 80) : '';
     payload.profession = user.profession ? clampStr(user.profession, 100) : '';
+    payload.investorType = user.investorType ? clampStr(user.investorType, 80) : '';
+    if (typeof user.experienceYears === 'number' && Number.isFinite(user.experienceYears)) {
+      payload.experienceYears = Math.min(80, Math.max(0, Math.round(user.experienceYears)));
+    }
     payload.contactPhone = user.phone ? clampStr(user.phone, 32) : '';
     payload.investmentFocus = user.investorFocus ? clampStr(user.investorFocus, 160) : '';
     payload.ticketRange = user.investorTicketRange ? clampStr(user.investorTicketRange, 80) : '';
+    payload.preferredZones = user.investorPreferredZones
+      ? clampStr(user.investorPreferredZones, 160)
+      : '';
+    payload.preferredStructures = user.investorPreferredStructures
+      ? clampStr(user.investorPreferredStructures, 160)
+      : '';
     payload.bio = user.investorBio ? clampStr(user.investorBio, 600) : '';
 
     if (existing.exists()) {
@@ -281,12 +333,19 @@ export async function updateUserInvestorProfileInFirestore(
   updates: {
     role: 'demandeur' | 'investisseur';
     phone?: string;
+    nationality?: string;
+    country?: string;
     city?: string;
     profession?: string;
+    experienceYears?: number;
+    bioSummary?: string;
     investorDirectoryConsent: boolean;
     investorContactEmail?: string;
+    investorType?: string;
     investorFocus?: string;
     investorTicketRange?: string;
+    investorPreferredZones?: string;
+    investorPreferredStructures?: string;
     investorBio?: string;
   }
 ): Promise<User> {
@@ -295,43 +354,84 @@ export async function updateUserInvestorProfileInFirestore(
   const consentDate = new Date().toLocaleDateString('fr-FR');
 
   const cleanPhone = updates.phone !== undefined ? clampStr(updates.phone, 32) : user.phone || '';
+  const cleanNationality =
+    updates.nationality !== undefined
+      ? clampStr(updates.nationality, 80)
+      : user.nationality || '';
+  const cleanCountry =
+    updates.country !== undefined ? clampStr(updates.country, 80) : user.country || '';
   const cleanCity = updates.city ? clampStr(updates.city, 80, user.city) : user.city;
   const cleanProfession =
     updates.profession !== undefined ? clampStr(updates.profession, 100) : user.profession || '';
+  const cleanExperienceYears =
+    typeof updates.experienceYears === 'number' && Number.isFinite(updates.experienceYears)
+      ? Math.min(80, Math.max(0, Math.round(updates.experienceYears)))
+      : user.experienceYears;
+  const cleanBioSummary =
+    updates.bioSummary !== undefined ? clampStr(updates.bioSummary, 600) : user.bioSummary || '';
   const cleanContactEmail =
     updates.investorContactEmail !== undefined
       ? clampStr(updates.investorContactEmail, 160)
       : user.investorContactEmail || user.email;
+  const cleanInvestorType =
+    updates.investorType !== undefined
+      ? clampStr(updates.investorType, 80)
+      : user.investorType || '';
   const cleanFocus = clampStr(updates.investorFocus, 160);
   const cleanTicketRange = clampStr(updates.investorTicketRange, 80);
+  const cleanPreferredZones =
+    updates.investorPreferredZones !== undefined
+      ? clampStr(updates.investorPreferredZones, 160)
+      : user.investorPreferredZones || '';
+  const cleanPreferredStructures =
+    updates.investorPreferredStructures !== undefined
+      ? clampStr(updates.investorPreferredStructures, 160)
+      : user.investorPreferredStructures || '';
   const cleanBio = clampStr(updates.investorBio, 600);
 
   const patch: Record<string, unknown> = {
     role: updates.role,
+    nationality: cleanNationality,
+    country: cleanCountry,
     city: cleanCity,
     phone: cleanPhone,
     profession: cleanProfession,
+    bioSummary: cleanBioSummary,
     investorDirectoryConsent: updates.investorDirectoryConsent,
     investorContactEmail: cleanContactEmail,
+    investorType: cleanInvestorType,
     investorFocus: cleanFocus,
     investorTicketRange: cleanTicketRange,
+    investorPreferredZones: cleanPreferredZones,
+    investorPreferredStructures: cleanPreferredStructures,
     investorBio: cleanBio,
     investorConsentAt: consentDate,
     updatedAt: serverTimestamp(),
   };
+
+  if (typeof cleanExperienceYears === 'number') {
+    patch.experienceYears = cleanExperienceYears;
+  }
 
   try {
     await updateDoc(doc(db, 'users', uid), patch);
     const updatedUser: User = applyOwnerGoldStatus({
       ...user,
       role: updates.role,
+      nationality: cleanNationality || undefined,
+      country: cleanCountry || undefined,
       city: cleanCity,
       phone: cleanPhone || undefined,
       profession: cleanProfession || undefined,
+      experienceYears: cleanExperienceYears,
+      bioSummary: cleanBioSummary || undefined,
       investorDirectoryConsent: updates.investorDirectoryConsent,
       investorContactEmail: cleanContactEmail || undefined,
+      investorType: cleanInvestorType || undefined,
       investorFocus: cleanFocus || undefined,
       investorTicketRange: cleanTicketRange || undefined,
+      investorPreferredZones: cleanPreferredZones || undefined,
+      investorPreferredStructures: cleanPreferredStructures || undefined,
       investorBio: cleanBio || undefined,
       investorConsentAt: consentDate,
     });
@@ -470,7 +570,7 @@ export async function publishDossierToFirestore(
   const dossierPath = `dossiers/${cleanDossierId}`;
 
   // Public non-PII applicant copy (strip email & phone strictly!)
-  const publicApplicant = {
+  const publicApplicant: Record<string, unknown> = {
     name: clampStr(dossier.applicant.pseudonym || dossier.applicant.name, 80, 'Membre'),
     pseudonym: clampStr(dossier.applicant.pseudonym, 60, 'Membre'),
     city: clampStr(dossier.applicant.city, 80, 'Antananarivo'),
@@ -484,6 +584,30 @@ export async function publishDossierToFirestore(
     loyaltyTier: dossier.applicant.loyaltyTier || 'none',
     loyaltyTitle: clampStr(dossier.applicant.loyaltyTitle, 80),
   };
+  if (dossier.applicant.nationality) {
+    publicApplicant.nationality = clampStr(dossier.applicant.nationality, 80);
+  }
+  if (dossier.applicant.country) {
+    publicApplicant.country = clampStr(dossier.applicant.country, 80);
+  }
+  if (
+    typeof dossier.applicant.experienceYears === 'number' &&
+    Number.isFinite(dossier.applicant.experienceYears)
+  ) {
+    publicApplicant.experienceYears = Math.min(
+      80,
+      Math.max(0, Math.round(dossier.applicant.experienceYears))
+    );
+  }
+  if (dossier.applicant.bioSummary) {
+    publicApplicant.bioSummary = clampStr(dossier.applicant.bioSummary, 600);
+  }
+  if (dossier.applicant.legalStatusOrStructure) {
+    publicApplicant.legalStatusOrStructure = clampStr(
+      dossier.applicant.legalStatusOrStructure,
+      120
+    );
+  }
 
   const dossierDoc: Record<string, unknown> = {
     id: cleanDossierId,
@@ -527,7 +651,15 @@ export async function publishDossierToFirestore(
     dossierDoc.counterpartSummary = clampStr(dossier.counterpartSummary, 400);
   }
   if (dossier.projectDetails) {
-    dossierDoc.projectDetails = dossier.projectDetails;
+    const cleanProjectDetails: Record<string, unknown> = {};
+    for (const [key, val] of Object.entries(dossier.projectDetails)) {
+      if (val !== undefined && val !== '') {
+        cleanProjectDetails[key] = typeof val === 'string' ? clampStr(val, 600) : val;
+      }
+    }
+    if (Object.keys(cleanProjectDetails).length > 0) {
+      dossierDoc.projectDetails = cleanProjectDetails;
+    }
   }
   if (dossier.verifiedCompany) {
     dossierDoc.verifiedCompany = dossier.verifiedCompany;
@@ -977,13 +1109,29 @@ export function subscribeToInvestorDirectory(
         return {
           uid: String(data.uid || d.id),
           displayName: String(data.displayName || 'Investisseur SolvaPact'),
+          nationality:
+            typeof data.nationality === 'string' && data.nationality ? data.nationality : undefined,
+          country: typeof data.country === 'string' && data.country ? data.country : undefined,
           city: String(data.city || 'Antananarivo'),
-          profession: typeof data.profession === 'string' ? data.profession : undefined,
+          profession:
+            typeof data.profession === 'string' && data.profession ? data.profession : undefined,
+          investorType:
+            typeof data.investorType === 'string' && data.investorType ? data.investorType : undefined,
+          experienceYears:
+            typeof data.experienceYears === 'number' ? data.experienceYears : undefined,
           contactEmail: String(data.contactEmail || ''),
           contactPhone: typeof data.contactPhone === 'string' ? data.contactPhone : undefined,
           investmentFocus:
             typeof data.investmentFocus === 'string' ? data.investmentFocus : undefined,
           ticketRange: typeof data.ticketRange === 'string' ? data.ticketRange : undefined,
+          preferredZones:
+            typeof data.preferredZones === 'string' && data.preferredZones
+              ? data.preferredZones
+              : undefined,
+          preferredStructures:
+            typeof data.preferredStructures === 'string' && data.preferredStructures
+              ? data.preferredStructures
+              : undefined,
           bio: typeof data.bio === 'string' ? data.bio : undefined,
           loyaltyTier: (data.loyaltyTier as LoyaltyTier) || 'none',
           consentGiven: Boolean(data.consentGiven),
@@ -1034,11 +1182,20 @@ export async function sendDirectDossierToInvestor(
   };
 
   if (payload.senderPhone) docData.senderPhone = clampStr(payload.senderPhone, 32);
+  if (payload.senderNationality) docData.senderNationality = clampStr(payload.senderNationality, 80);
+  if (payload.senderCountry) docData.senderCountry = clampStr(payload.senderCountry, 80);
+  if (payload.senderProfession) docData.senderProfession = clampStr(payload.senderProfession, 100);
+  if (payload.senderBio) docData.senderBio = clampStr(payload.senderBio, 600);
   if (payload.dossierId) docData.dossierId = sanitizeId(payload.dossierId);
+  if (payload.projectCountry) docData.projectCountry = clampStr(payload.projectCountry, 80);
+  if (payload.projectCity) docData.projectCity = clampStr(payload.projectCity, 80);
+  if (payload.projectStage) docData.projectStage = clampStr(payload.projectStage, 80);
   if (payload.investmentReturnMode) docData.investmentReturnMode = payload.investmentReturnMode;
   if (typeof payload.equityPercentage === 'number') {
     docData.equityPercentage = Math.min(100, Math.max(0, payload.equityPercentage));
   }
+  if (payload.useOfFunds) docData.useOfFunds = clampStr(payload.useOfFunds, 600);
+  if (payload.guaranteeSummary) docData.guaranteeSummary = clampStr(payload.guaranteeSummary, 400);
 
   try {
     await setDoc(doc(db, 'direct_submissions', subId), docData);
@@ -1070,7 +1227,21 @@ export function subscribeToDirectSubmissionsForUser(
       senderName: String(data.senderName || 'Membre'),
       senderEmail: String(data.senderEmail || ''),
       senderPhone: typeof data.senderPhone === 'string' ? data.senderPhone : undefined,
+      senderNationality:
+        typeof data.senderNationality === 'string' && data.senderNationality
+          ? data.senderNationality
+          : undefined,
+      senderCountry:
+        typeof data.senderCountry === 'string' && data.senderCountry
+          ? data.senderCountry
+          : undefined,
       senderCity: String(data.senderCity || 'Antananarivo'),
+      senderProfession:
+        typeof data.senderProfession === 'string' && data.senderProfession
+          ? data.senderProfession
+          : undefined,
+      senderBio:
+        typeof data.senderBio === 'string' && data.senderBio ? data.senderBio : undefined,
       investorUid: String(data.investorUid || ''),
       investorName: String(data.investorName || 'Investisseur'),
       investorEmail: String(data.investorEmail || ''),
@@ -1078,12 +1249,26 @@ export function subscribeToDirectSubmissionsForUser(
       dossierTitle: String(data.dossierTitle || ''),
       dossierType: data.dossierType === 'autre' ? 'autre' : 'investissement',
       category: String(data.category || ''),
+      projectCountry:
+        typeof data.projectCountry === 'string' && data.projectCountry
+          ? data.projectCountry
+          : undefined,
+      projectCity:
+        typeof data.projectCity === 'string' && data.projectCity ? data.projectCity : undefined,
+      projectStage:
+        typeof data.projectStage === 'string' && data.projectStage ? data.projectStage : undefined,
       amountRequested: Number(data.amountRequested || 0),
       termMonths: Number(data.termMonths || 36),
       investmentReturnMode:
         (data.investmentReturnMode as DirectSubmission['investmentReturnMode']) || undefined,
       equityPercentage:
         typeof data.equityPercentage === 'number' ? data.equityPercentage : undefined,
+      useOfFunds:
+        typeof data.useOfFunds === 'string' && data.useOfFunds ? data.useOfFunds : undefined,
+      guaranteeSummary:
+        typeof data.guaranteeSummary === 'string' && data.guaranteeSummary
+          ? data.guaranteeSummary
+          : undefined,
       dossierSummary: String(data.dossierSummary || ''),
       personalMessage: String(data.personalMessage || ''),
       status: (data.status as DirectSubmission['status']) || 'envoye',
@@ -1188,7 +1373,21 @@ export function subscribeToAllDirectSubmissionsForAdmin(
           senderName: String(data.senderName || 'Membre'),
           senderEmail: String(data.senderEmail || ''),
           senderPhone: typeof data.senderPhone === 'string' ? data.senderPhone : undefined,
+          senderNationality:
+            typeof data.senderNationality === 'string' && data.senderNationality
+              ? data.senderNationality
+              : undefined,
+          senderCountry:
+            typeof data.senderCountry === 'string' && data.senderCountry
+              ? data.senderCountry
+              : undefined,
           senderCity: String(data.senderCity || 'Antananarivo'),
+          senderProfession:
+            typeof data.senderProfession === 'string' && data.senderProfession
+              ? data.senderProfession
+              : undefined,
+          senderBio:
+            typeof data.senderBio === 'string' && data.senderBio ? data.senderBio : undefined,
           investorUid: String(data.investorUid || ''),
           investorName: String(data.investorName || 'Investisseur'),
           investorEmail: String(data.investorEmail || ''),
@@ -1196,12 +1395,32 @@ export function subscribeToAllDirectSubmissionsForAdmin(
           dossierTitle: String(data.dossierTitle || ''),
           dossierType: data.dossierType === 'autre' ? 'autre' : 'investissement',
           category: String(data.category || ''),
+          projectCountry:
+            typeof data.projectCountry === 'string' && data.projectCountry
+              ? data.projectCountry
+              : undefined,
+          projectCity:
+            typeof data.projectCity === 'string' && data.projectCity
+              ? data.projectCity
+              : undefined,
+          projectStage:
+            typeof data.projectStage === 'string' && data.projectStage
+              ? data.projectStage
+              : undefined,
           amountRequested: Number(data.amountRequested || 0),
           termMonths: Number(data.termMonths || 36),
           investmentReturnMode:
             (data.investmentReturnMode as DirectSubmission['investmentReturnMode']) || undefined,
           equityPercentage:
             typeof data.equityPercentage === 'number' ? data.equityPercentage : undefined,
+          useOfFunds:
+            typeof data.useOfFunds === 'string' && data.useOfFunds
+              ? data.useOfFunds
+              : undefined,
+          guaranteeSummary:
+            typeof data.guaranteeSummary === 'string' && data.guaranteeSummary
+              ? data.guaranteeSummary
+              : undefined,
           dossierSummary: String(data.dossierSummary || ''),
           personalMessage: String(data.personalMessage || ''),
           status: (data.status as DirectSubmission['status']) || 'envoye',

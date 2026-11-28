@@ -20,6 +20,12 @@ import {
 } from '../utils/finance';
 import { getAuthHeaders } from '../firebase';
 import {
+  COUNTRIES,
+  MADAGASCAR_CITIES,
+  MADAGASCAR_REGIONS,
+  NATIONALITIES,
+} from '../utils/locations';
+import {
   X,
   ArrowRight,
   ArrowLeft,
@@ -38,6 +44,8 @@ import {
   CheckCircle2,
   Building2,
   Search,
+  MapPin,
+  Globe2,
 } from 'lucide-react';
 import solvaBackdrop from '../assets/images/solvasolution_ai_backdrop_1794656956781.jpg';
 import { FuturisticPaymentOverlay } from './FuturisticPaymentOverlay';
@@ -100,6 +108,10 @@ export const DepositDossierModal: React.FC<DepositDossierModalProps> = ({
     useState<InvestmentReturnMode>('remboursement');
   const [equityPercentage, setEquityPercentage] = useState<number>(15);
   const [counterpartSummary, setCounterpartSummary] = useState<string>('');
+  const [projectCountry, setProjectCountry] = useState<string>('Madagascar');
+  const [customProjectCountry, setCustomProjectCountry] = useState<string>('');
+  const [projectRegion, setProjectRegion] = useState<string>(MADAGASCAR_REGIONS[0]);
+  const [projectCity, setProjectCity] = useState<string>('Antananarivo');
   const [projectStage, setProjectStage] = useState<string>('En cours de structuration');
   const [legalStructure, setLegalStructure] = useState<string>('Particulier / Porteur de projet');
   const [ownContribution, setOwnContribution] = useState<number>(0);
@@ -107,6 +119,10 @@ export const DepositDossierModal: React.FC<DepositDossierModalProps> = ({
   const [timeline, setTimeline] = useState<string>('');
   const [projectedRevenue, setProjectedRevenue] = useState<string>('');
   const [employmentTenure, setEmploymentTenure] = useState<string>('');
+  const [teamSize, setTeamSize] = useState<string>('');
+  const [targetCustomers, setTargetCustomers] = useState<string>('');
+  const [existingTraction, setExistingTraction] = useState<string>('');
+  const [repaymentOrExitPlan, setRepaymentOrExitPlan] = useState<string>('');
 
   // Applicant Profile & Contact info
   const [applicantName, setApplicantName] = useState(currentUser?.name || '');
@@ -115,9 +131,17 @@ export const DepositDossierModal: React.FC<DepositDossierModalProps> = ({
   const [applicantPseudonym, setApplicantPseudonym] = useState(
     currentUser?.name ? `${currentUser.name.split(' ')[0]}_Direct` : ''
   );
-  const [city, setCity] = useState(currentUser?.city || '');
+  const [nationality, setNationality] = useState(currentUser?.nationality || 'Malagasy');
+  const [customNationality, setCustomNationality] = useState('');
+  const [country, setCountry] = useState(currentUser?.country || 'Madagascar');
+  const [customCountry, setCustomCountry] = useState('');
+  const [city, setCity] = useState(currentUser?.city || 'Antananarivo');
   const [postalCode, setPostalCode] = useState(currentUser?.postalCode || '');
   const [profession, setProfession] = useState(currentUser?.profession || 'Entrepreneur / Salarié');
+  const [experienceYears, setExperienceYears] = useState<string>(
+    typeof currentUser?.experienceYears === 'number' ? String(currentUser.experienceYears) : ''
+  );
+  const [bioSummary, setBioSummary] = useState(currentUser?.bioSummary || '');
   const [monthlyIncome, setMonthlyIncome] = useState<number>(2600);
   const [existingCharges, setExistingCharges] = useState<number>(800);
 
@@ -182,6 +206,14 @@ export const DepositDossierModal: React.FC<DepositDossierModalProps> = ({
       setEquityPercentage(15);
       setCounterpartSummary('');
       setOwnContribution(0);
+      setProjectCountry('Madagascar');
+      setCustomProjectCountry('');
+      setProjectRegion(MADAGASCAR_REGIONS[0]);
+      setProjectCity('Antananarivo');
+      setTeamSize('');
+      setTargetCustomers('');
+      setExistingTraction('');
+      setRepaymentOrExitPlan('');
       setUseOfFunds('');
       setTimeline('');
       setProjectedRevenue('');
@@ -204,9 +236,33 @@ export const DepositDossierModal: React.FC<DepositDossierModalProps> = ({
         setApplicantEmail((prev) => prev || currentUser.email || '');
         setApplicantPhone((prev) => prev || currentUser.phone || '');
         setApplicantPseudonym((prev) => prev || `${currentUser.name.split(' ')[0]}_Direct`);
-        setCity((prev) => prev || currentUser.city || '');
+        if (currentUser.nationality) {
+          if ((NATIONALITIES as readonly string[]).includes(currentUser.nationality)) {
+            setNationality(currentUser.nationality);
+            setCustomNationality('');
+          } else {
+            setNationality('Autre nationalité');
+            setCustomNationality(currentUser.nationality);
+          }
+        }
+        if (currentUser.country) {
+          if ((COUNTRIES as readonly string[]).includes(currentUser.country)) {
+            setCountry(currentUser.country);
+            setCustomCountry('');
+          } else {
+            setCountry('Autre pays');
+            setCustomCountry(currentUser.country);
+          }
+        }
+        setCity((prev) => prev || currentUser.city || 'Antananarivo');
         setPostalCode((prev) => prev || currentUser.postalCode || '');
         setProfession((prev) => prev || currentUser.profession || 'Entrepreneur / Salarié');
+        if (typeof currentUser.experienceYears === 'number') {
+          setExperienceYears(String(currentUser.experienceYears));
+        }
+        if (currentUser.bioSummary) {
+          setBioSummary((prev) => prev || currentUser.bioSummary || '');
+        }
       }
     }
   }, [isOpen, defaultType, initialAmount, initialTerm, currentUser]);
@@ -508,6 +564,12 @@ export const DepositDossierModal: React.FC<DepositDossierModalProps> = ({
           equityPercentage,
           counterpartSummary,
           projectDetails: {
+            projectCountry:
+              projectCountry === 'Autre pays' && customProjectCountry.trim()
+                ? customProjectCountry.trim()
+                : projectCountry,
+            projectRegion,
+            projectCity,
             projectStage,
             legalStructure,
             ownContribution,
@@ -515,6 +577,10 @@ export const DepositDossierModal: React.FC<DepositDossierModalProps> = ({
             timeline,
             projectedRevenue,
             employmentTenure,
+            teamSize,
+            targetCustomers,
+            existingTraction,
+            repaymentOrExitPlan,
           },
           monthlyIncome: hasEnteredFinances ? monthlyIncome : undefined,
           existingCharges: hasEnteredFinances ? existingCharges : undefined,
@@ -770,6 +836,13 @@ Ma demande : ${trimmed}`
       setCounterpartSummary('15 % des parts sociales + versement annuel des dividendes (aucun remboursement mensuel)');
       setTitle("Ouverture de capital (15 % de parts) pour développement d'activité");
       setCategory('Éducation & Formation');
+      setProjectCountry('Madagascar');
+      setProjectRegion(MADAGASCAR_REGIONS[0]);
+      setProjectCity('Antananarivo');
+      setTeamSize('4 personnes (2 fondateurs + 2 formateurs)');
+      setTargetCustomers('Jeunes diplômés, PME et familles d’Antananarivo');
+      setExistingTraction('Local identifié, 25 pré-inscriptions déjà confirmées');
+      setRepaymentOrExitPlan('Versement annuel de dividendes (15 %) et option de rachat des parts à 5 ans');
       setProjectStage('Prêt à lancer (devis signés)');
       setLegalStructure('Projet en création / École / Société');
       setOwnContribution(4000);
@@ -784,7 +857,7 @@ Ma demande : ${trimmed}`
         "Entrée au capital à hauteur de 15 % des parts en échange d'un apport de 15 000 € sans remboursement mensuel."
       );
       setContextStory(
-        "Porteur d'un projet structuré avec apport personnel de 4 000 €, je recherche un associé investisseur entrant au capital à hauteur de 15 % des parts sociales."
+        "Porteur d'un projet structuré basé à Antananarivo avec apport personnel de 4 000 €, je recherche un associé investisseur entrant au capital à hauteur de 15 % des parts sociales."
       );
       setGuaranteeType("Pacte d'associés enregistré, bilan trimestriel transparent et clause de suivi");
     } else if (presetKey === 'tresorerie') {
@@ -792,6 +865,13 @@ Ma demande : ${trimmed}`
       setInvestmentReturnMode('remboursement');
       setTitle("Besoin de trésorerie d'exploitation et outillage professionnel");
       setCategory('Artisanat & BTP');
+      setProjectCountry('Madagascar');
+      setProjectRegion(MADAGASCAR_REGIONS[1]);
+      setProjectCity('Toamasina');
+      setTeamSize('6 artisans qualifiés');
+      setTargetCustomers('Promoteurs immobiliers, hôtels et particuliers côte Est');
+      setExistingTraction('3 chantiers signés en cours pour 42 000 € de volume');
+      setRepaymentOrExitPlan('Remboursement mensuel de 670 € issu des encaissements chantiers (MVola/virement)');
       setProjectStage('Activité déjà existante');
       setLegalStructure('Auto-entrepreneur / Indépendant');
       setOwnContribution(2500);
@@ -807,7 +887,7 @@ Ma demande : ${trimmed}`
         'Financement de matériel de chantier pour honorer de nouveaux contrats signés avec paiement des intérêts chaque mois.'
       );
       setContextStory(
-        "Artisan du bâtiment depuis 4 ans, activité rentable avec carnet de commandes plein. Délais bancaires trop longs, je sollicite un investisseur réactif."
+        "Artisan du bâtiment établi depuis 4 ans à Toamasina, activité rentable avec carnet de commandes plein. Délais bancaires trop longs, je sollicite un investisseur réactif."
       );
       setGuaranteeType('Nantissement de matériel professionnel & caution solidaire');
     } else {
@@ -815,6 +895,13 @@ Ma demande : ${trimmed}`
       setInvestmentReturnMode('remboursement');
       setTitle("Financement participatif de trésorerie d'urgence avec caution familiale");
       setCategory('Particulier / Refinancement');
+      setProjectCountry('Madagascar');
+      setProjectRegion(MADAGASCAR_REGIONS[0]);
+      setProjectCity('Antananarivo');
+      setTeamSize('Porteur individuel');
+      setTargetCustomers('Activité salariée et commerce familial complémentaire');
+      setExistingTraction('Revenus mensuels stables vérifiables par fiches et relevés');
+      setRepaymentOrExitPlan('Prélèvement / virement mensuel fixe le 5 de chaque mois pendant 24 mois');
       setProjectStage('Situation urgente / Restructuration');
       setLegalStructure('Particulier');
       setOwnContribution(500);
@@ -922,6 +1009,21 @@ Ma demande : ${trimmed}`
             ? `Remboursement à ${targetInterestRate} % + ${equityPercentage} % de parts`
             : undefined;
 
+        const resolvedProjectCountry =
+          projectCountry === 'Autre pays' && customProjectCountry.trim()
+            ? customProjectCountry.trim()
+            : projectCountry;
+        const resolvedNationality =
+          nationality === 'Autre nationalité' && customNationality.trim()
+            ? customNationality.trim()
+            : nationality;
+        const resolvedCountry =
+          country === 'Autre pays' && customCountry.trim() ? customCountry.trim() : country;
+        const parsedExpYears =
+          experienceYears.trim() !== '' && Number.isFinite(Number(experienceYears))
+            ? Math.min(80, Math.max(0, Math.round(Number(experienceYears))))
+            : undefined;
+
         const dossierId = `dos-${Date.now()}`;
         const newDossier: Dossier = {
           id: dossierId,
@@ -942,6 +1044,9 @@ Ma demande : ${trimmed}`
             effectiveMode === 'remboursement' ? undefined : Number(equityPercentage),
           counterpartSummary: counterpartSummary.trim() || defaultCounterpartSummary,
           projectDetails: {
+            projectCountry: resolvedProjectCountry || 'Madagascar',
+            projectRegion: projectRegion.trim() || undefined,
+            projectCity: projectCity.trim() || city.trim() || 'Antananarivo',
             projectStage,
             legalStructure,
             ownContribution: Number(ownContribution) || 0,
@@ -949,6 +1054,10 @@ Ma demande : ${trimmed}`
             timeline: timeline.trim() || undefined,
             projectedRevenue: projectedRevenue.trim() || undefined,
             employmentTenure: employmentTenure.trim() || undefined,
+            teamSize: teamSize.trim() || undefined,
+            targetCustomers: targetCustomers.trim() || undefined,
+            existingTraction: existingTraction.trim() || undefined,
+            repaymentOrExitPlan: repaymentOrExitPlan.trim() || undefined,
             equityExitNote: counterpartSummary.trim() || defaultCounterpartSummary,
           },
           verifiedCompany,
@@ -973,9 +1082,14 @@ Ma demande : ${trimmed}`
             email: applicantEmail.trim() || currentUser?.email || '',
             phone: applicantPhone.trim() || currentUser?.phone || '',
             pseudonym: applicantPseudonym || `${(applicantName || 'Membre').split(' ')[0]}_Solv`,
+            nationality: resolvedNationality || 'Malagasy',
+            country: resolvedCountry || 'Madagascar',
             city: city || currentUser?.city || 'Antananarivo',
             postalCode: postalCode || currentUser?.postalCode || '101',
             profession,
+            experienceYears: parsedExpYears,
+            bioSummary: bioSummary.trim() || undefined,
+            legalStatusOrStructure: legalStructure,
             monthlyIncome: Number(monthlyIncome),
             existingCharges: Number(existingCharges),
             verifiedIdentity: uploadedFiles.length > 0 || Boolean(verifiedCompany),
@@ -1483,6 +1597,123 @@ Ma demande : ${trimmed}`
                   />
                 </div>
               </div>
+
+              {/* Project Location & Concrete Context (distinct from applicant's residence) */}
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
+                  <MapPin className="w-4 h-4 text-orange-600 shrink-0" />
+                  <span>Localisation exacte du projet &amp; Équipe / Clientèle</span>
+                </div>
+                <p className="text-[11px] text-slate-500 -mt-1">
+                  Indiquez où le projet sera implanté (utile si vous résidez dans la diaspora et portez un projet à Madagascar).
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                      Pays du projet *
+                    </label>
+                    <select
+                      value={projectCountry}
+                      onChange={(e) => setProjectCountry(e.target.value)}
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    >
+                      {COUNTRIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                    {projectCountry === 'Autre pays' && (
+                      <input
+                        type="text"
+                        placeholder="Précisez le pays"
+                        value={customProjectCountry}
+                        onChange={(e) => setCustomProjectCountry(e.target.value)}
+                        className="w-full mt-1.5 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      />
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                      Région / Province du projet
+                    </label>
+                    <select
+                      value={projectRegion}
+                      onChange={(e) => setProjectRegion(e.target.value)}
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    >
+                      {MADAGASCAR_REGIONS.map((r) => (
+                        <option key={r} value={r}>
+                          {r}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                      Ville d&apos;implantation du projet *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      list="deposit-project-cities"
+                      value={projectCity}
+                      onChange={(e) => setProjectCity(e.target.value)}
+                      placeholder="Antananarivo, Toamasina..."
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    />
+                    <datalist id="deposit-project-cities">
+                      {MADAGASCAR_CITIES.map((c) => (
+                        <option key={c} value={c} />
+                      ))}
+                    </datalist>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                      Taille de l&apos;équipe / Associés
+                    </label>
+                    <input
+                      type="text"
+                      value={teamSize}
+                      onChange={(e) => setTeamSize(e.target.value)}
+                      placeholder="Ex: 3 associés + 4 salariés locaux"
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                      Clientèle ou marché visé
+                    </label>
+                    <input
+                      type="text"
+                      value={targetCustomers}
+                      onChange={(e) => setTargetCustomers(e.target.value)}
+                      placeholder="Ex: Hôtels et restaurants de Nosy Be, particuliers..."
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                    Preuves de traction / Activité existante (commandes, local, clients...)
+                  </label>
+                  <input
+                    type="text"
+                    value={existingTraction}
+                    onChange={(e) => setExistingTraction(e.target.value)}
+                    placeholder="Ex: Bail signé, 3 devis clients validés, premier chiffre d'affaires déjà réalisé"
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  />
+                </div>
+              </div>
             </div>
           )}
 
@@ -1793,6 +2024,18 @@ Ma demande : ${trimmed}`
                       className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
                     />
                   </div>
+                  <div className="sm:col-span-2">
+                    <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                      Plan concret de remboursement ou de sortie pour l&apos;investisseur
+                    </label>
+                    <input
+                      type="text"
+                      value={repaymentOrExitPlan}
+                      onChange={(e) => setRepaymentOrExitPlan(e.target.value)}
+                      placeholder="Ex: Versement mensuel via MVola/virement dès M+1, ou rachat des parts à 5 ans"
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -1869,44 +2112,145 @@ Ma demande : ${trimmed}`
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">Ville (Madagascar / Diaspora) *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Antananarivo, Toamasina..."
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
-                  />
+              {/* Nationality & Residence Location (distinct from project location) */}
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
+                  <Globe2 className="w-4 h-4 text-orange-600 shrink-0" />
+                  <span>Nationalité, Résidence &amp; Parcours du porteur</span>
                 </div>
 
-                <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">
-                    Code postal *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="101"
-                    value={postalCode}
-                    onChange={(e) => setPostalCode(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 tabular-nums"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">
+                      Nationalité du demandeur *
+                    </label>
+                    <select
+                      value={nationality}
+                      onChange={(e) => setNationality(e.target.value)}
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    >
+                      {NATIONALITIES.map((nat) => (
+                        <option key={nat} value={nat}>
+                          {nat}
+                        </option>
+                      ))}
+                    </select>
+                    {nationality === 'Autre nationalité' && (
+                      <input
+                        type="text"
+                        placeholder="Précisez votre nationalité"
+                        value={customNationality}
+                        onChange={(e) => setCustomNationality(e.target.value)}
+                        className="w-full mt-1.5 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      />
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">
+                      Pays de résidence actuel *
+                    </label>
+                    <select
+                      value={country}
+                      onChange={(e) => setCountry(e.target.value)}
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    >
+                      {COUNTRIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                    {country === 'Autre pays' && (
+                      <input
+                        type="text"
+                        placeholder="Précisez votre pays"
+                        value={customCountry}
+                        onChange={(e) => setCustomCountry(e.target.value)}
+                        className="w-full mt-1.5 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      />
+                    )}
+                  </div>
                 </div>
 
-                <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">
-                    Profession *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={profession}
-                    onChange={(e) => setProfession(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">
+                      Ville de résidence *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      list="deposit-residence-cities"
+                      placeholder="Antananarivo, Paris..."
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    />
+                    <datalist id="deposit-residence-cities">
+                      {MADAGASCAR_CITIES.map((c) => (
+                        <option key={c} value={c} />
+                      ))}
+                    </datalist>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">
+                      Code postal *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="101"
+                      value={postalCode}
+                      onChange={(e) => setPostalCode(e.target.value)}
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 tabular-nums"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">
+                      Années d&apos;expérience
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={80}
+                      placeholder="Ex: 5"
+                      value={experienceYears}
+                      onChange={(e) => setExperienceYears(e.target.value)}
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">
+                      Profession *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={profession}
+                      onChange={(e) => setProfession(e.target.value)}
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">
+                      Présentation courte de votre parcours
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={300}
+                      value={bioSummary}
+                      onChange={(e) => setBioSummary(e.target.value)}
+                      placeholder="Ex: Fondateur de 2 commerces à Antananarivo depuis 2019"
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    />
+                  </div>
                 </div>
               </div>
 

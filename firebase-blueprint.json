@@ -36,6 +36,21 @@
           "type": "string",
           "maxLength": 100
         },
+        "nationality": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "experienceYears": {
+          "type": "number"
+        },
+        "bioSummary": {
+          "type": "string",
+          "maxLength": 600
+        },
         "role": {
           "type": "string",
           "enum": ["demandeur", "investisseur"]
@@ -77,6 +92,10 @@
           "format": "email",
           "maxLength": 160
         },
+        "investorType": {
+          "type": "string",
+          "maxLength": 80
+        },
         "investorFocus": {
           "type": "string",
           "maxLength": 160
@@ -84,6 +103,14 @@
         "investorTicketRange": {
           "type": "string",
           "maxLength": 80
+        },
+        "investorPreferredZones": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "investorPreferredStructures": {
+          "type": "string",
+          "maxLength": 160
         },
         "investorBio": {
           "type": "string",
@@ -556,6 +583,14 @@
           "minLength": 1,
           "maxLength": 120
         },
+        "nationality": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 80
+        },
         "city": {
           "type": "string",
           "minLength": 1,
@@ -564,6 +599,13 @@
         "profession": {
           "type": "string",
           "maxLength": 100
+        },
+        "investorType": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "experienceYears": {
+          "type": "number"
         },
         "contactEmail": {
           "type": "string",
@@ -581,6 +623,14 @@
         "ticketRange": {
           "type": "string",
           "maxLength": 80
+        },
+        "preferredZones": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "preferredStructures": {
+          "type": "string",
+          "maxLength": 160
         },
         "bio": {
           "type": "string",
@@ -649,9 +699,25 @@
           "type": "string",
           "maxLength": 32
         },
+        "senderNationality": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "senderCountry": {
+          "type": "string",
+          "maxLength": 80
+        },
         "senderCity": {
           "type": "string",
           "maxLength": 80
+        },
+        "senderProfession": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "senderBio": {
+          "type": "string",
+          "maxLength": 600
         },
         "investorUid": {
           "type": "string",
@@ -684,6 +750,18 @@
           "type": "string",
           "maxLength": 80
         },
+        "projectCountry": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "projectCity": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "projectStage": {
+          "type": "string",
+          "maxLength": 80
+        },
         "amountRequested": {
           "type": "number"
         },
@@ -696,6 +774,14 @@
         },
         "equityPercentage": {
           "type": "number"
+        },
+        "useOfFunds": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "guaranteeSummary": {
+          "type": "string",
+          "maxLength": 400
         },
         "dossierSummary": {
           "type": "string",

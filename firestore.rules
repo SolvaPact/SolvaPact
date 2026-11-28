@@ -59,10 +59,13 @@ service cloud.firestore {
       return data.keys().hasAll(['uid', 'name', 'email', 'role', 'city', 'loyaltyActive', 'loyaltyExp', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly([
           'uid', 'name', 'firstName', 'lastName', 'email', 'phone', 'profession',
+          'nationality', 'country', 'experienceYears', 'bioSummary',
           'role', 'city', 'postalCode', 'reasonForJoining', 'loyaltyActive',
           'loyaltyExp', 'loyaltyActivatedAt', 'diamondPublicationsCount',
           'acceptedTermsAt', 'investorDirectoryConsent', 'investorContactEmail',
-          'investorFocus', 'investorTicketRange', 'investorBio', 'investorConsentAt',
+          'investorType', 'investorFocus', 'investorTicketRange',
+          'investorPreferredZones', 'investorPreferredStructures',
+          'investorBio', 'investorConsentAt',
           'createdAt', 'updatedAt'
         ])
         && isValidId(data.uid)
@@ -78,6 +81,10 @@ service cloud.firestore {
         && isValidOptionalString(data, 'lastName', 60)
         && isValidOptionalString(data, 'phone', 32)
         && isValidOptionalString(data, 'profession', 100)
+        && isValidOptionalString(data, 'nationality', 80)
+        && isValidOptionalString(data, 'country', 80)
+        && isValidOptionalNumber(data, 'experienceYears', 0, 80)
+        && isValidOptionalString(data, 'bioSummary', 600)
         && isValidOptionalString(data, 'postalCode', 16)
         && isValidOptionalString(data, 'reasonForJoining', 200)
         && isValidOptionalString(data, 'loyaltyActivatedAt', 32)
@@ -85,8 +92,11 @@ service cloud.firestore {
         && isValidOptionalString(data, 'acceptedTermsAt', 32)
         && (!('investorDirectoryConsent' in data) || data.investorDirectoryConsent is bool)
         && isValidOptionalString(data, 'investorContactEmail', 160)
+        && isValidOptionalString(data, 'investorType', 80)
         && isValidOptionalString(data, 'investorFocus', 160)
         && isValidOptionalString(data, 'investorTicketRange', 80)
+        && isValidOptionalString(data, 'investorPreferredZones', 160)
+        && isValidOptionalString(data, 'investorPreferredStructures', 160)
         && isValidOptionalString(data, 'investorBio', 600)
         && isValidOptionalString(data, 'investorConsentAt', 32);
     }
@@ -97,18 +107,26 @@ service cloud.firestore {
           'consentAcceptedAt', 'active', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'uid', 'displayName', 'city', 'profession', 'contactEmail', 'contactPhone',
-          'investmentFocus', 'ticketRange', 'bio', 'loyaltyTier', 'consentGiven',
+          'uid', 'displayName', 'nationality', 'country', 'city', 'profession',
+          'investorType', 'experienceYears', 'contactEmail', 'contactPhone',
+          'investmentFocus', 'ticketRange', 'preferredZones', 'preferredStructures',
+          'bio', 'loyaltyTier', 'consentGiven',
           'consentAcceptedAt', 'active', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.uid)
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && isValidOptionalString(data, 'nationality', 80)
+        && isValidOptionalString(data, 'country', 80)
         && data.city is string && data.city.size() >= 1 && data.city.size() <= 80
         && isValidOptionalString(data, 'profession', 100)
+        && isValidOptionalString(data, 'investorType', 80)
+        && isValidOptionalNumber(data, 'experienceYears', 0, 80)
         && data.contactEmail is string && data.contactEmail.size() >= 3 && data.contactEmail.size() <= 160
         && isValidOptionalString(data, 'contactPhone', 32)
         && isValidOptionalString(data, 'investmentFocus', 160)
         && isValidOptionalString(data, 'ticketRange', 80)
+        && isValidOptionalString(data, 'preferredZones', 160)
+        && isValidOptionalString(data, 'preferredStructures', 160)
         && isValidOptionalString(data, 'bio', 600)
         && (!('loyaltyTier' in data) || data.loyaltyTier in ['none', 'standard', 'bronze', 'silver', 'gold', 'diamond'])
         && data.consentGiven is bool
@@ -126,10 +144,12 @@ service cloud.firestore {
           'dossierSummary', 'personalMessage', 'status', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'id', 'senderUid', 'senderName', 'senderEmail', 'senderPhone', 'senderCity',
+          'id', 'senderUid', 'senderName', 'senderEmail', 'senderPhone',
+          'senderNationality', 'senderCountry', 'senderCity', 'senderProfession', 'senderBio',
           'investorUid', 'investorName', 'investorEmail', 'dossierId', 'dossierTitle',
-          'dossierType', 'category', 'amountRequested', 'termMonths',
-          'investmentReturnMode', 'equityPercentage', 'dossierSummary',
+          'dossierType', 'category', 'projectCountry', 'projectCity', 'projectStage',
+          'amountRequested', 'termMonths', 'investmentReturnMode', 'equityPercentage',
+          'useOfFunds', 'guaranteeSummary', 'dossierSummary',
           'personalMessage', 'status', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.id)
@@ -137,7 +157,11 @@ service cloud.firestore {
         && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120
         && data.senderEmail is string && data.senderEmail.size() >= 3 && data.senderEmail.size() <= 160
         && isValidOptionalString(data, 'senderPhone', 32)
+        && isValidOptionalString(data, 'senderNationality', 80)
+        && isValidOptionalString(data, 'senderCountry', 80)
         && data.senderCity is string && data.senderCity.size() >= 1 && data.senderCity.size() <= 80
+        && isValidOptionalString(data, 'senderProfession', 100)
+        && isValidOptionalString(data, 'senderBio', 600)
         && isValidId(data.investorUid)
         && data.investorName is string && data.investorName.size() >= 1 && data.investorName.size() <= 120
         && data.investorEmail is string && data.investorEmail.size() >= 3 && data.investorEmail.size() <= 160
@@ -145,10 +169,15 @@ service cloud.firestore {
         && data.dossierTitle is string && data.dossierTitle.size() >= 3 && data.dossierTitle.size() <= 180
         && data.dossierType in ['investissement', 'autre']
         && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && isValidOptionalString(data, 'projectCountry', 80)
+        && isValidOptionalString(data, 'projectCity', 80)
+        && isValidOptionalString(data, 'projectStage', 80)
         && data.amountRequested is number && data.amountRequested >= 500 && data.amountRequested <= 1000000
         && data.termMonths is number && data.termMonths >= 6 && data.termMonths <= 120
         && (!('investmentReturnMode' in data) || data.investmentReturnMode in ['remboursement', 'parts_sociales', 'redevance_ca', 'hybride'])
         && isValidOptionalNumber(data, 'equityPercentage', 0, 100)
+        && isValidOptionalString(data, 'useOfFunds', 600)
+        && isValidOptionalString(data, 'guaranteeSummary', 400)
         && data.dossierSummary is string && data.dossierSummary.size() >= 3 && data.dossierSummary.size() <= 2000
         && data.personalMessage is string && data.personalMessage.size() >= 3 && data.personalMessage.size() <= 2000
         && data.status in ['envoye', 'consulte', 'interesse', 'archive']
@@ -349,9 +378,12 @@ service cloud.firestore {
               (
                 incoming().diff(existing()).affectedKeys().hasOnly([
                   'name', 'firstName', 'lastName', 'phone', 'profession',
+                  'nationality', 'country', 'experienceYears', 'bioSummary',
                   'role', 'city', 'postalCode', 'reasonForJoining',
                   'acceptedTermsAt', 'investorDirectoryConsent', 'investorContactEmail',
-                  'investorFocus', 'investorTicketRange', 'investorBio', 'investorConsentAt',
+                  'investorType', 'investorFocus', 'investorTicketRange',
+                  'investorPreferredZones', 'investorPreferredStructures',
+                  'investorBio', 'investorConsentAt',
                   'updatedAt'
                 ])
               )
@@ -415,8 +447,10 @@ service cloud.firestore {
           || (
             isOwner(investorUid)
             && incoming().diff(existing()).affectedKeys().hasOnly([
-              'displayName', 'city', 'profession', 'contactEmail', 'contactPhone',
-              'investmentFocus', 'ticketRange', 'bio', 'loyaltyTier',
+              'displayName', 'nationality', 'country', 'city', 'profession',
+              'investorType', 'experienceYears', 'contactEmail', 'contactPhone',
+              'investmentFocus', 'ticketRange', 'preferredZones', 'preferredStructures',
+              'bio', 'loyaltyTier',
               'consentGiven', 'consentAcceptedAt', 'active', 'updatedAt'
             ])
           )

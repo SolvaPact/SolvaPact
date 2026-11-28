@@ -102,7 +102,7 @@ export const FinanceCalculator: React.FC<FinanceCalculatorProps> = ({
   const investNetROI = investAmount > 0 ? ((investNetProfit / investAmount) * 100).toFixed(1) : '0.0';
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs my-6 p-6 sm:p-8">
+    <div className="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 overflow-hidden shadow-xl my-6 p-6 sm:p-8">
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
         <div>

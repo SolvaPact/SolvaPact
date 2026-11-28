@@ -1,5 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { signInWithPopup, User as FirebaseAuthUser } from 'firebase/auth';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  browserPopupRedirectResolver,
+  getRedirectResult,
+  signInWithPopup,
+  signInWithRedirect,
+  User as FirebaseAuthUser,
+} from 'firebase/auth';
 import { auth, googleProvider } from '../firebase';
 import {
   createOrSyncUserProfile,
@@ -8,6 +14,13 @@ import {
 } from '../services/firestoreService';
 import { User } from '../types';
 import { useModalEscape } from '../utils/useModalEscape';
+import {
+  COUNTRIES,
+  INVESTOR_STRUCTURES,
+  INVESTOR_TYPES,
+  MADAGASCAR_CITIES,
+  NATIONALITIES,
+} from '../utils/locations';
 import {
   X,
   MapPin,
@@ -23,6 +36,7 @@ import {
   Square,
   UserCheck,
   TrendingUp,
+  Globe,
 } from 'lucide-react';
 
 interface AuthModalProps {
@@ -31,18 +45,6 @@ interface AuthModalProps {
   onSuccess: (user: User, isNewAccount?: boolean) => void;
   defaultRole?: 'demandeur' | 'investisseur';
 }
-
-const MADAGASCAR_CITIES = [
-  'Antananarivo',
-  'Toamasina',
-  'Antsirabe',
-  'Mahajanga',
-  'Fianarantsoa',
-  'Toliara',
-  'Antsiranana',
-  'Nosy Be',
-  'Diaspora / Autre',
-];
 
 const PROFESSIONS = [
   'Entrepreneur / Dirigeant',
@@ -68,12 +70,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [role, setRole] = useState<'demandeur' | 'investisseur'>(defaultRole);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  const [nationality, setNationality] = useState<string>('Malagasy');
+  const [customNationality, setCustomNationality] = useState('');
+  const [country, setCountry] = useState<string>('Madagascar');
+  const [customCountry, setCustomCountry] = useState('');
   const [city, setCity] = useState('Antananarivo');
   const [postalCode, setPostalCode] = useState('101');
   const [phone, setPhone] = useState('');
   const [profession, setProfession] = useState(
     defaultRole === 'investisseur' ? 'Investisseur / Prêteur privé' : 'Entrepreneur / Dirigeant'
   );
+  const [experienceYears, setExperienceYears] = useState<string>('');
+  const [bioSummary, setBioSummary] = useState('');
   const [reasonForJoining, setReasonForJoining] = useState(
     defaultRole === 'investisseur'
       ? 'Investir des capitaux et financer des dossiers'
@@ -82,13 +90,98 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   // Investor contact & consent fields
   const [investorContactEmail, setInvestorContactEmail] = useState('');
+  const [investorType, setInvestorType] = useState<string>(INVESTOR_TYPES[0]);
   const [investorFocus, setInvestorFocus] = useState('');
   const [investorTicketRange, setInvestorTicketRange] = useState('1 000 € - 25 000 €');
+  const [investorPreferredZones, setInvestorPreferredZones] = useState('Antananarivo, Tout Madagascar');
+  const [investorPreferredStructures, setInvestorPreferredStructures] = useState<string>(
+    INVESTOR_STRUCTURES[4]
+  );
   const [investorBio, setInvestorBio] = useState('');
   const [investorDirectoryConsent, setInvestorDirectoryConsent] = useState<boolean>(false);
 
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [canOfferRedirectFallback, setCanOfferRedirectFallback] = useState(false);
+
+  const hydrateAuthenticatedUser = useCallback(
+    async (fbUser: FirebaseAuthUser, selectedRole: 'demandeur' | 'investisseur') => {
+      let existing: User | null = null;
+      try {
+        existing = await fetchUserProfile(fbUser.uid);
+      } catch (profileErr) {
+        console.warn('Initial Firestore profile read failed, retrying once:', profileErr);
+        try {
+          await new Promise((resolve) => setTimeout(resolve, 350));
+          existing = await fetchUserProfile(fbUser.uid);
+        } catch (retryErr) {
+          console.warn('Retry Firestore profile read failed, falling back to profile setup:', retryErr);
+          existing = null;
+        }
+      }
+
+      if (existing) {
+        if (
+          selectedRole === 'investisseur' &&
+          (existing.role !== 'investisseur' || !existing.investorConsentAt)
+        ) {
+          setExistingProfile(existing);
+          setPendingFbUser(fbUser);
+          setPhone(existing.phone || '');
+          const nat = existing.nationality || 'Malagasy';
+          if ((NATIONALITIES as readonly string[]).includes(nat)) {
+            setNationality(nat);
+            setCustomNationality('');
+          } else {
+            setNationality('Autre nationalité');
+            setCustomNationality(nat);
+          }
+          const ctry = existing.country || 'Madagascar';
+          if ((COUNTRIES as readonly string[]).includes(ctry)) {
+            setCountry(ctry);
+            setCustomCountry('');
+          } else {
+            setCountry('Autre pays');
+            setCustomCountry(ctry);
+          }
+          setCity(existing.city || 'Antananarivo');
+          setProfession(existing.profession || 'Investisseur / Prêteur privé');
+          setExperienceYears(
+            typeof existing.experienceYears === 'number' ? String(existing.experienceYears) : ''
+          );
+          setBioSummary(existing.bioSummary || '');
+          setInvestorContactEmail(
+            existing.investorContactEmail || existing.email || fbUser.email || ''
+          );
+          setInvestorType(existing.investorType || INVESTOR_TYPES[0]);
+          setInvestorFocus(existing.investorFocus || '');
+          setInvestorTicketRange(existing.investorTicketRange || '1 000 € - 25 000 €');
+          setInvestorPreferredZones(
+            existing.investorPreferredZones || 'Antananarivo, Tout Madagascar'
+          );
+          setInvestorPreferredStructures(
+            existing.investorPreferredStructures || INVESTOR_STRUCTURES[4]
+          );
+          setInvestorBio(existing.investorBio || '');
+          setInvestorDirectoryConsent(Boolean(existing.investorDirectoryConsent));
+          setStep('investor_update');
+          return;
+        }
+
+        onSuccess(existing, false);
+        onClose();
+        return;
+      }
+
+      const displayParts = (fbUser.displayName || '').trim().split(/\s+/);
+      setFirstName(displayParts[0] || '');
+      setLastName(displayParts.slice(1).join(' ') || '');
+      setInvestorContactEmail(fbUser.email || '');
+      setPendingFbUser(fbUser);
+      setStep('profile');
+    },
+    [onClose, onSuccess]
+  );
 
   useEffect(() => {
     if (!isOpen) return;
@@ -97,7 +190,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setExistingProfile(null);
     setIsLoading(false);
     setError(null);
+    setCanOfferRedirectFallback(false);
     setRole(defaultRole);
+    setNationality('Malagasy');
+    setCustomNationality('');
+    setCountry('Madagascar');
+    setCustomCountry('');
+    setExperienceYears('');
+    setBioSummary('');
+    setInvestorType(INVESTOR_TYPES[0]);
+    setInvestorPreferredZones('Antananarivo, Tout Madagascar');
+    setInvestorPreferredStructures(INVESTOR_STRUCTURES[4]);
     setProfession(
       defaultRole === 'investisseur' ? 'Investisseur / Prêteur privé' : 'Entrepreneur / Dirigeant'
     );
@@ -106,7 +209,28 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         ? 'Investir des capitaux et financer des dossiers'
         : 'Trouver un investissement pour mon projet'
     );
-  }, [isOpen, defaultRole]);
+
+    let cancelled = false;
+    getRedirectResult(auth, browserPopupRedirectResolver)
+      .then(async (res) => {
+        if (cancelled || !res?.user) return;
+        setIsLoading(true);
+        try {
+          await hydrateAuthenticatedUser(res.user, defaultRole);
+        } finally {
+          if (!cancelled) setIsLoading(false);
+        }
+      })
+      .catch((redirectErr) => {
+        if (!cancelled) {
+          console.warn('Redirect result check:', redirectErr);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, defaultRole, hydrateAuthenticatedUser]);
 
   useModalEscape(isOpen, onClose);
 
@@ -127,57 +251,86 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   };
 
+  const isTopWindow = () => {
+    try {
+      return window.self === window.top;
+    } catch {
+      return false;
+    }
+  };
+
   const handleGoogleSignIn = async () => {
+    setError(null);
+    setCanOfferRedirectFallback(false);
+    setIsLoading(true);
+    try {
+      const cred = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
+      await hydrateAuthenticatedUser(cred.user, role);
+    } catch (err: any) {
+      console.error('Google Sign-In failed:', err);
+      const code = typeof err?.code === 'string' ? err.code : '';
+      const host = typeof window !== 'undefined' ? window.location.hostname : '';
+
+      if (code === 'auth/popup-closed-by-user') {
+        setError('Fenêtre Google fermée avant la fin. Cliquez à nouveau pour vous connecter.');
+      } else if (code === 'auth/cancelled-popup-request') {
+        if (auth.currentUser) {
+          await hydrateAuthenticatedUser(auth.currentUser, role);
+          return;
+        }
+        setError('Une autre fenêtre de connexion Google était déjà ouverte. Réessayez.');
+      } else if (code === 'auth/popup-blocked') {
+        const top = isTopWindow();
+        setCanOfferRedirectFallback(top);
+        setError(
+          top
+            ? 'Votre navigateur a bloqué la fenêtre Google. Autorisez les popups ou utilisez la redirection ci-dessous.'
+            : 'Votre navigateur a bloqué la fenêtre Google. Autorisez les popups pour ce site puis réessayez.'
+        );
+      } else if (code === 'auth/unauthorized-domain') {
+        setError(
+          `Ce domaine (${host || 'actuel'}) n'est pas encore autorisé dans Firebase Authentication (Authorized domains). Ajoutez « ${host} » dans Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+      } else if (code === 'auth/operation-not-allowed') {
+        setError(
+          "Le fournisseur Google Sign-In n'est pas activé sur ce projet Firebase (Authentication → Sign-in method → Google)."
+        );
+      } else if (code === 'auth/web-storage-unsupported') {
+        const top = isTopWindow();
+        setCanOfferRedirectFallback(top);
+        setError(
+          'Les cookies tiers / le stockage navigateur bloquent la fenêtre Google. Activez les cookies pour ce site ou ouvrez l’application dans un onglet dédié.'
+        );
+      } else if (code === 'auth/network-request-failed') {
+        setError(
+          'Erreur réseau lors de la connexion Google. Vérifiez votre connexion Internet puis réessayez.'
+        );
+      } else {
+        setCanOfferRedirectFallback(isTopWindow());
+        setError(
+          code
+            ? `Connexion Google impossible (${code}). Réessayez ou autorisez les popups/cookies pour ce site.`
+            : 'Connexion Google impossible pour le moment. Réessayez dans un instant.'
+        );
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleGoogleRedirectSignIn = async () => {
     setError(null);
     setIsLoading(true);
     try {
-      const cred = await signInWithPopup(auth, googleProvider);
-      const fbUser = cred.user;
-      const existing = await fetchUserProfile(fbUser.uid);
-
-      if (existing) {
-        // If user explicitly checked "Investisseur" at login and has not yet completed
-        // their investor contact/consent step (or switched from demandeur), show quick review step
-        if (
-          role === 'investisseur' &&
-          (existing.role !== 'investisseur' || !existing.investorConsentAt)
-        ) {
-          setExistingProfile(existing);
-          setPendingFbUser(fbUser);
-          setPhone(existing.phone || '');
-          setCity(existing.city || 'Antananarivo');
-          setProfession(existing.profession || 'Investisseur / Prêteur privé');
-          setInvestorContactEmail(existing.investorContactEmail || existing.email || fbUser.email || '');
-          setInvestorFocus(existing.investorFocus || '');
-          setInvestorTicketRange(existing.investorTicketRange || '1 000 € - 25 000 €');
-          setInvestorBio(existing.investorBio || '');
-          setInvestorDirectoryConsent(Boolean(existing.investorDirectoryConsent));
-          setStep('investor_update');
-          return;
-        }
-
-        onSuccess(existing, false);
-        onClose();
-        return;
-      }
-
-      const displayParts = (fbUser.displayName || '').trim().split(/\s+/);
-      setFirstName(displayParts[0] || '');
-      setLastName(displayParts.slice(1).join(' ') || '');
-      setInvestorContactEmail(fbUser.email || '');
-      setPendingFbUser(fbUser);
-      setStep('profile');
+      await signInWithRedirect(auth, googleProvider, browserPopupRedirectResolver);
     } catch (err: any) {
-      console.error('Google Sign-In failed:', err);
-      const code = err?.code || '';
-      if (code === 'auth/popup-closed-by-user') {
-        setError('Fenêtre Google fermée avant la fin. Cliquez à nouveau pour vous connecter.');
-      } else if (code === 'auth/popup-blocked') {
-        setError('Votre navigateur a bloqué la fenêtre Google. Autorisez les popups puis réessayez.');
-      } else {
-        setError('Connexion Google impossible pour le moment. Réessayez dans un instant.');
-      }
-    } finally {
+      console.error('Google redirect failed:', err);
+      const code = typeof err?.code === 'string' ? err.code : '';
+      setError(
+        code
+          ? `Redirection Google impossible (${code}). Autorisez les popups pour ce site.`
+          : 'Redirection Google impossible pour le moment.'
+      );
       setIsLoading(false);
     }
   };
@@ -219,6 +372,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
 
+    const resolvedNationality =
+      nationality === 'Autre nationalité' && customNationality.trim()
+        ? customNationality.trim()
+        : nationality;
+    const resolvedCountry =
+      country === 'Autre pays' && customCountry.trim() ? customCountry.trim() : country;
+    const parsedExp =
+      experienceYears.trim() !== '' && Number.isFinite(Number(experienceYears))
+        ? Math.min(80, Math.max(0, Math.round(Number(experienceYears))))
+        : undefined;
+
     setIsLoading(true);
     try {
       const createdUser = await createOrSyncUserProfile(pendingFbUser, {
@@ -226,18 +390,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         lastName: lastName.trim(),
         name: `${firstName.trim()} ${lastName.trim()}`,
         phone: phone.trim(),
+        nationality: resolvedNationality,
+        country: resolvedCountry,
         city: city.trim(),
         postalCode: postalCode.trim() || undefined,
         profession,
+        experienceYears: parsedExp,
+        bioSummary: bioSummary.trim() || undefined,
         role,
         reasonForJoining,
         acceptedTermsAt: new Date().toLocaleDateString('fr-FR'),
         investorDirectoryConsent: role === 'investisseur' ? investorDirectoryConsent : false,
         investorContactEmail:
           role === 'investisseur' ? investorContactEmail.trim() || pendingFbUser.email || '' : undefined,
+        investorType: role === 'investisseur' ? investorType : undefined,
         investorFocus: role === 'investisseur' ? investorFocus.trim() || undefined : undefined,
         investorTicketRange:
           role === 'investisseur' ? investorTicketRange.trim() || undefined : undefined,
+        investorPreferredZones:
+          role === 'investisseur' ? investorPreferredZones.trim() || undefined : undefined,
+        investorPreferredStructures:
+          role === 'investisseur' ? investorPreferredStructures : undefined,
         investorBio: role === 'investisseur' ? investorBio.trim() || undefined : undefined,
         investorConsentAt:
           role === 'investisseur' ? new Date().toLocaleDateString('fr-FR') : undefined,
@@ -270,17 +443,35 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
 
+    const resolvedNationality =
+      nationality === 'Autre nationalité' && customNationality.trim()
+        ? customNationality.trim()
+        : nationality;
+    const resolvedCountry =
+      country === 'Autre pays' && customCountry.trim() ? customCountry.trim() : country;
+    const parsedExp =
+      experienceYears.trim() !== '' && Number.isFinite(Number(experienceYears))
+        ? Math.min(80, Math.max(0, Math.round(Number(experienceYears))))
+        : existingProfile.experienceYears;
+
     setIsLoading(true);
     try {
       const updated = await updateUserInvestorProfileInFirestore(existingProfile, {
         role: 'investisseur',
         phone: phone.trim() || existingProfile.phone,
+        nationality: resolvedNationality,
+        country: resolvedCountry,
         city: city.trim() || existingProfile.city,
         profession,
+        experienceYears: parsedExp,
+        bioSummary: bioSummary.trim() || existingProfile.bioSummary,
         investorDirectoryConsent,
         investorContactEmail: investorContactEmail.trim() || existingProfile.email,
+        investorType,
         investorFocus: investorFocus.trim() || undefined,
         investorTicketRange: investorTicketRange.trim() || undefined,
+        investorPreferredZones: investorPreferredZones.trim() || undefined,
+        investorPreferredStructures,
         investorBio: investorBio.trim() || undefined,
       });
       onSuccess(updated, false);
@@ -297,22 +488,41 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 space-y-3.5">
       <div className="flex items-center gap-2 text-xs font-extrabold text-emerald-900">
         <TrendingUp className="w-4 h-4 text-emerald-700 shrink-0" />
-        <span>Coordonnées de contact &amp; Lettre de consentement Investisseur</span>
+        <span>Profil Investisseur, Critères &amp; Lettre de consentement</span>
       </div>
 
-      <div>
-        <label className="text-xs font-semibold text-slate-700 block mb-1">
-          E-mail de contact pour les demandeurs {investorDirectoryConsent ? '*' : '(optionnel si refus)'}
-        </label>
-        <div className="relative">
-          <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="email"
-            placeholder="investisseur@exemple.com"
-            value={investorContactEmail}
-            onChange={(e) => setInvestorContactEmail(e.target.value)}
-            className="w-full pl-8 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
-          />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label className="text-xs font-semibold text-slate-700 block mb-1">
+            E-mail de contact {investorDirectoryConsent ? '*' : '(optionnel si refus)'}
+          </label>
+          <div className="relative">
+            <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="email"
+              placeholder="investisseur@exemple.com"
+              value={investorContactEmail}
+              onChange={(e) => setInvestorContactEmail(e.target.value)}
+              className="w-full pl-8 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold text-slate-700 block mb-1">
+            Type d&apos;investisseur
+          </label>
+          <select
+            value={investorType}
+            onChange={(e) => setInvestorType(e.target.value)}
+            className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+          >
+            {INVESTOR_TYPES.map((it) => (
+              <option key={it} value={it}>
+                {it}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -343,14 +553,46 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </div>
       </div>
 
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label className="text-xs font-semibold text-slate-700 block mb-1">
+            Zones / Villes ciblées pour vos projets
+          </label>
+          <input
+            type="text"
+            placeholder="Ex: Antananarivo, Toamasina, Tout Madagascar"
+            value={investorPreferredZones}
+            onChange={(e) => setInvestorPreferredZones(e.target.value)}
+            className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+          />
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold text-slate-700 block mb-1">
+            Mode de financement préféré
+          </label>
+          <select
+            value={investorPreferredStructures}
+            onChange={(e) => setInvestorPreferredStructures(e.target.value)}
+            className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+          >
+            {INVESTOR_STRUCTURES.map((st) => (
+              <option key={st} value={st}>
+                {st}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
       <div>
         <label className="text-xs font-semibold text-slate-700 block mb-1">
-          Mot d&apos;accueil pour les porteurs de projets (optionnel)
+          Mot d&apos;accueil &amp; attentes pour les porteurs de projets
         </label>
         <textarea
           rows={2}
           maxLength={600}
-          placeholder="Ex: J'accompagne des projets sérieux à Antananarivo et en province contre parts sociales ou partage de revenus."
+          placeholder="Ex: Investisseur de la diaspora basé à Lyon, j'accompagne des projets sérieux à Antananarivo et Toamasina avec suivi transparent."
           value={investorBio}
           onChange={(e) => setInvestorBio(e.target.value)}
           className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
@@ -364,7 +606,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <span>Lettre de consentement — Liste des investisseurs (« Prendre contact »)</span>
         </div>
         <p className="text-[11px] text-slate-600 leading-relaxed">
-          En acceptant cette lettre de consentement, vous confirmez être <strong>OK pour recevoir directement des dossiers venant des demandeurs</strong> et vous autorisez SolvaPact Madagascar à afficher votre fiche (Nom, Ville, Secteurs, Enveloppe, E-mail et Téléphone de contact) dans l&apos;onglet <strong>« Prendre contact »</strong>. Vous pouvez modifier ou retirer votre accord à tout moment. <strong>Si vous refusez, aucun souci :</strong> vous continuez et vous connectez normalement sans apparaître dans la liste.
+          En acceptant cette lettre de consentement, vous confirmez être <strong>OK pour recevoir directement des dossiers venant des demandeurs</strong> et vous autorisez SolvaPact Madagascar à afficher votre fiche (Nom, Nationalité, Pays/Ville, Type, Secteurs, Zones ciblées, Enveloppe, E-mail et Téléphone) dans l&apos;onglet <strong>« Prendre contact »</strong>. Vous pouvez modifier ou retirer votre accord à tout moment. <strong>Si vous refusez, aucun souci :</strong> vous continuez et vous connectez normalement sans apparaître dans la liste.
         </p>
 
         <div className="grid grid-cols-1 gap-2 pt-1">
@@ -445,8 +687,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {step === 'google' ? (
           <div className="p-6 sm:p-8 space-y-5">
             {error && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">
-                {error}
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium space-y-2">
+                <p>{error}</p>
+                {canOfferRedirectFallback && (
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={handleGoogleRedirectSignIn}
+                    className="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-bold transition-colors cursor-pointer"
+                  >
+                    Se connecter via redirection Google
+                  </button>
+                )}
               </div>
             )}
 
@@ -564,6 +816,89 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  Nationalité *
+                </label>
+                <div className="relative">
+                  <Globe className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <select
+                    value={nationality}
+                    onChange={(e) => setNationality(e.target.value)}
+                    className="w-full pl-8 pr-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                  >
+                    {NATIONALITIES.map((nat) => (
+                      <option key={nat} value={nat}>
+                        {nat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {nationality === 'Autre nationalité' && (
+                  <input
+                    type="text"
+                    placeholder="Précisez votre nationalité"
+                    value={customNationality}
+                    onChange={(e) => setCustomNationality(e.target.value)}
+                    className="mt-1.5 w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                  />
+                )}
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  Pays de résidence *
+                </label>
+                <div className="relative">
+                  <Globe className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <select
+                    value={country}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setCountry(next);
+                      if (next === 'Madagascar' && !city) setCity('Antananarivo');
+                    }}
+                    className="w-full pl-8 pr-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                  >
+                    {COUNTRIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {country === 'Autre pays' && (
+                  <input
+                    type="text"
+                    placeholder="Précisez votre pays"
+                    value={customCountry}
+                    onChange={(e) => setCustomCountry(e.target.value)}
+                    className="mt-1.5 w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                  />
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  Ville de résidence *
+                </label>
+                <div className="relative">
+                  <MapPin className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    list="auth-investor-cities"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder={
+                      country === 'Madagascar' ? 'Antananarivo, Toamasina...' : 'Paris, Lyon, Port-Louis...'
+                    }
+                    className="w-full pl-8 pr-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
                   Téléphone / WhatsApp / MVola
                 </label>
                 <div className="relative">
@@ -580,22 +915,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 block mb-1">
-                  Ville / Province
+                  Années d&apos;expérience
                 </label>
-                <div className="relative">
-                  <MapPin className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                  <select
-                    value={MADAGASCAR_CITIES.includes(city) ? city : 'Diaspora / Autre'}
-                    onChange={(e) => setCity(e.target.value)}
-                    className="w-full pl-8 pr-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
-                  >
-                    {MADAGASCAR_CITIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <input
+                  type="number"
+                  min={0}
+                  max={80}
+                  placeholder="Ex: 6"
+                  value={experienceYears}
+                  onChange={(e) => setExperienceYears(e.target.value)}
+                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 tabular-nums"
+                />
               </div>
             </div>
 
@@ -751,24 +1081,88 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
-              <div className="col-span-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
                 <label className="text-xs font-semibold text-slate-700 block mb-1">
-                  Ville / Province à Madagascar *
+                  Nationalité *
                 </label>
                 <div className="relative">
-                  <MapPin className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <Globe className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                   <select
-                    value={MADAGASCAR_CITIES.includes(city) ? city : 'Diaspora / Autre'}
-                    onChange={(e) => setCity(e.target.value)}
+                    value={nationality}
+                    onChange={(e) => setNationality(e.target.value)}
                     className="w-full pl-8 pr-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                   >
-                    {MADAGASCAR_CITIES.map((c) => (
+                    {NATIONALITIES.map((nat) => (
+                      <option key={nat} value={nat}>
+                        {nat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {nationality === 'Autre nationalité' && (
+                  <input
+                    type="text"
+                    placeholder="Précisez votre nationalité"
+                    value={customNationality}
+                    onChange={(e) => setCustomNationality(e.target.value)}
+                    className="mt-1.5 w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  />
+                )}
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  Pays de résidence *
+                </label>
+                <div className="relative">
+                  <Globe className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <select
+                    value={country}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setCountry(next);
+                      if (next === 'Madagascar' && !city) setCity('Antananarivo');
+                    }}
+                    className="w-full pl-8 pr-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  >
+                    {COUNTRIES.map((c) => (
                       <option key={c} value={c}>
                         {c}
                       </option>
                     ))}
                   </select>
+                </div>
+                {country === 'Autre pays' && (
+                  <input
+                    type="text"
+                    placeholder="Précisez votre pays"
+                    value={customCountry}
+                    onChange={(e) => setCustomCountry(e.target.value)}
+                    className="mt-1.5 w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  />
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div className="col-span-2">
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  Ville de résidence *
+                </label>
+                <div className="relative">
+                  <MapPin className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    required
+                    list="auth-investor-cities"
+                    placeholder={
+                      country === 'Madagascar' ? 'Antananarivo, Toamasina...' : 'Paris, Lyon, Port-Louis...'
+                    }
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    className="w-full pl-8 pr-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  />
                 </div>
               </div>
 
@@ -785,6 +1179,43 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 />
               </div>
             </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="sm:col-span-1">
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  Expérience (ans)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={80}
+                  placeholder="Ex: 5"
+                  value={experienceYears}
+                  onChange={(e) => setExperienceYears(e.target.value)}
+                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 tabular-nums"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  Présentation courte / Parcours (rassure les membres)
+                </label>
+                <input
+                  type="text"
+                  maxLength={600}
+                  placeholder="Ex: Gérant d'atelier à Antananarivo depuis 5 ans..."
+                  value={bioSummary}
+                  onChange={(e) => setBioSummary(e.target.value)}
+                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                />
+              </div>
+            </div>
+
+            <datalist id="auth-investor-cities">
+              {MADAGASCAR_CITIES.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
 
             {role === 'investisseur' && renderInvestorFieldsAndConsent()}
 

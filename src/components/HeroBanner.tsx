@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, ShieldCheck, Send, Building2 } from 'lucide-react';
 import heroImage from '../assets/images/madagascar_orange_solvapact_1795242743504.jpg';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface HeroBannerProps {
   onExplore: () => void;
@@ -17,9 +18,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   totalVolume,
   activeCount,
 }) => {
+  const { t } = useLanguage();
   const [imageError, setImageError] = useState(false);
   return (
-    <div className="relative bg-gradient-to-b from-slate-950 via-[#0f172a] to-[#111c2d] text-white border-b border-orange-500/20 overflow-hidden">
+    <div className="relative bg-slate-950/20 text-white border-b border-orange-500/20 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-12 items-center">
           {/* Left Column: Proposition Madagascar */}
@@ -28,27 +30,27 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               <div className="flex items-center gap-3">
                 <div className="w-10 h-1 rounded-full bg-orange-500" />
                 <span className="text-xs font-bold tracking-wider uppercase text-orange-400">
-                  SolvaPact Madagascar · Antananarivo & Diaspora
+                  {t.hero.eyebrow}
                 </span>
               </div>
               <p className="text-sm sm:text-base font-extrabold tracking-tight text-emerald-400">
-                La rencontre directe entre vos projets à Madagascar et ceux qui peuvent agir.
+                {t.hero.tagline}
               </p>
               <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-300">
-                <span>Investissements, Parts Sociales &amp; Prêts P2P</span>
+                <span>{t.hero.subline1}</span>
                 <span aria-hidden="true">·</span>
-                <span>Autres sujets &amp; Projets</span>
+                <span>{t.hero.subline2}</span>
                 <span aria-hidden="true">·</span>
-                <span>Accord direct entre vous</span>
+                <span>{t.hero.subline3}</span>
               </div>
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight text-balance leading-tight">
-              Financez vos projets ou trouvez un partenaire en direct à Madagascar.
+              {t.hero.headline}
             </h1>
 
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-              SolvaPact réunit porteurs de projets malgaches, entrepreneurs, particuliers et investisseurs locaux ou de la diaspora. Consultez un dossier, échangez en direct via la messagerie ou Gmail / téléphone, puis réalisez vos transferts (MVola, Orange Money, Airtel Money ou virement bancaire) en dehors du site.
+              {t.hero.description}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -56,7 +58,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 onClick={onDeposit}
                 className="min-h-[44px] px-5 py-3 text-sm font-bold text-white bg-orange-600 hover:bg-orange-500 rounded-xl transition-colors shadow-lg shadow-orange-950/40 flex items-center gap-2 cursor-pointer"
               >
-                <span>Déposer un dossier</span>
+                <span>{t.hero.depositBtn}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
@@ -66,7 +68,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   className="min-h-[44px] px-5 py-3 text-sm font-bold text-emerald-100 bg-emerald-700/80 hover:bg-emerald-600 border border-emerald-400/30 rounded-xl transition-colors flex items-center gap-2 cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
-                  <span>Prendre contact (Investisseurs)</span>
+                  <span>{t.hero.connectBtn}</span>
                 </button>
               )}
 
@@ -74,7 +76,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 onClick={onExplore}
                 className="min-h-[44px] px-5 py-3 text-sm font-semibold text-slate-100 bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl transition-colors flex items-center gap-2 cursor-pointer"
               >
-                <span>Explorer les dossiers ({activeCount})</span>
+                <span>{t.hero.exploreBtn} ({activeCount})</span>
               </button>
             </div>
 
@@ -85,25 +87,25 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   {totalVolume}
                 </p>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Demandes présentées
+                  {t.hero.stat1Label}
                 </p>
               </div>
 
               <div>
                 <p className="text-xl sm:text-2xl font-bold text-emerald-400 tabular-nums">
-                  100 % net
+                  {t.hero.stat2Value}
                 </p>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Accord privé · Transfert direct
+                  {t.hero.stat2Label}
                 </p>
               </div>
 
               <div>
                 <p className="text-xl sm:text-2xl font-bold text-orange-400 tabular-nums">
-                  NIF / Contrats
+                  {t.hero.stat3Value}
                 </p>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Accords privés & pièces vérifiées
+                  {t.hero.stat3Label}
                 </p>
               </div>
             </div>
@@ -149,7 +151,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   </div>
                   <p className="text-sm font-bold text-white">SolvaPact Madagascar</p>
                   <p className="text-xs text-slate-300 max-w-xs">
-                    Mise en relation directe entre porteurs de projets et investisseurs à Madagascar et dans la diaspora.
+                    {t.hero.fallbackDesc}
                   </p>
                 </div>
               )}
@@ -157,10 +159,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               <div className="bg-white text-slate-900 px-4 py-3 flex items-center justify-between gap-2 text-xs border-t border-slate-100">
                 <div className="flex items-center gap-2 font-bold text-slate-900">
                   <ShieldCheck className="w-4 h-4 text-orange-600 shrink-0" />
-                  <span>Réseau Madagascar</span>
+                  <span>{t.hero.captionLeft}</span>
                 </div>
                 <span className="text-[11px] font-semibold text-slate-500">
-                  100 % net entre les parties
+                  {t.hero.captionRight}
                 </span>
               </div>
             </div>

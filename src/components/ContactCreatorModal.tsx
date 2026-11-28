@@ -261,6 +261,18 @@ export const ContactCreatorModal: React.FC<ContactCreatorModalProps> = ({
                     size="xs"
                   />
                 </span>
+                {(dossier.applicant.nationality || typeof dossier.applicant.experienceYears === 'number') && (
+                  <span className="text-[11px] text-slate-500 block truncate mt-0.5">
+                    {[
+                      dossier.applicant.nationality ? `Nationalité : ${dossier.applicant.nationality}` : undefined,
+                      typeof dossier.applicant.experienceYears === 'number'
+                        ? `${dossier.applicant.experienceYears} ans exp.`
+                        : undefined,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -269,12 +281,30 @@ export const ContactCreatorModal: React.FC<ContactCreatorModalProps> = ({
                 <Briefcase className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <span className="text-[11px] text-slate-500 block">Profession & Ville</span>
+                <span className="text-[11px] text-slate-500 block">Profession, Résidence &amp; Projet</span>
                 <span className="text-xs font-bold text-slate-900 truncate block">
                   {dossier.applicant.profession} · {dossier.applicant.city}
+                  {dossier.applicant.country ? ` (${dossier.applicant.country})` : ''}
                 </span>
+                {(dossier.projectDetails?.projectCity || dossier.projectDetails?.projectCountry) && (
+                  <span className="text-[11px] text-emerald-800 block truncate mt-0.5">
+                    Projet : {dossier.projectDetails.projectCity || dossier.applicant.city}
+                    {dossier.projectDetails.projectCountry
+                      ? ` (${dossier.projectDetails.projectCountry})`
+                      : ''}
+                  </span>
+                )}
               </div>
             </div>
+
+            {dossier.applicant.bioSummary && (
+              <div className="sm:col-span-2 p-3 rounded-xl border border-slate-200 bg-slate-50/70 text-xs text-slate-700 leading-relaxed">
+                <span className="text-[11px] font-semibold text-slate-500 block mb-0.5">
+                  Parcours du porteur :
+                </span>
+                {dossier.applicant.bioSummary}
+              </div>
+            )}
           </div>
 
           {/* Real-time Firestore Direct Chat */}

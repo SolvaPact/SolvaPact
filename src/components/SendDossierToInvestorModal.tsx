@@ -10,6 +10,7 @@ import {
 import { sendDirectDossierToInvestor } from '../services/firestoreService';
 import { formatAriaryApprox, formatEuro } from '../utils/finance';
 import { useModalEscape } from '../utils/useModalEscape';
+import { COUNTRIES, MADAGASCAR_CITIES, NATIONALITIES } from '../utils/locations';
 import {
   X,
   Send,
@@ -73,12 +74,28 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
   const [termMonths, setTermMonths] = useState<number>(24);
   const [returnMode, setReturnMode] = useState<InvestmentReturnMode>('parts_sociales');
   const [equityPercentage, setEquityPercentage] = useState<string>('15');
+  const [projectCountry, setProjectCountry] = useState('Madagascar');
+  const [customProjectCountry, setCustomProjectCountry] = useState('');
+  const [projectCity, setProjectCity] = useState('Antananarivo');
+  const [projectStage, setProjectStage] = useState('En cours de structuration');
+  const [useOfFunds, setUseOfFunds] = useState('');
+  const [guaranteeSummary, setGuaranteeSummary] = useState('');
   const [dossierSummary, setDossierSummary] = useState('');
 
   const [senderName, setSenderName] = useState(currentUser?.name || '');
   const [senderEmail, setSenderEmail] = useState(currentUser?.email || '');
   const [senderPhone, setSenderPhone] = useState(currentUser?.phone || '');
+  const [senderNationality, setSenderNationality] = useState(
+    currentUser?.nationality || 'Malagasy'
+  );
+  const [customSenderNationality, setCustomSenderNationality] = useState('');
+  const [senderCountry, setSenderCountry] = useState(currentUser?.country || 'Madagascar');
+  const [customSenderCountry, setCustomSenderCountry] = useState('');
   const [senderCity, setSenderCity] = useState(currentUser?.city || 'Antananarivo');
+  const [senderProfession, setSenderProfession] = useState(
+    currentUser?.profession || 'Entrepreneur / Porteur de projet'
+  );
+  const [senderBio, setSenderBio] = useState(currentUser?.bioSummary || '');
   const [personalMessage, setPersonalMessage] = useState('');
 
   const [isSending, setIsSending] = useState(false);
@@ -92,10 +109,37 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
     const hasDossiers = myDossiers.length > 0;
     setMode(hasDossiers ? 'existing_dossier' : 'quick_pitch');
     setSelectedDossierId(myDossiers[0]?.id || '');
+    setProjectCountry('Madagascar');
+    setCustomProjectCountry('');
+    setProjectCity('Antananarivo');
+    setProjectStage('En cours de structuration');
+    setUseOfFunds('');
+    setGuaranteeSummary('');
     setSenderName(currentUser?.name || '');
     setSenderEmail(currentUser?.email || '');
     setSenderPhone(currentUser?.phone || '');
+
+    const curNat = currentUser?.nationality || 'Malagasy';
+    if ((NATIONALITIES as readonly string[]).includes(curNat)) {
+      setSenderNationality(curNat);
+      setCustomSenderNationality('');
+    } else {
+      setSenderNationality('Autre nationalité');
+      setCustomSenderNationality(curNat);
+    }
+
+    const curCountry = currentUser?.country || 'Madagascar';
+    if ((COUNTRIES as readonly string[]).includes(curCountry)) {
+      setSenderCountry(curCountry);
+      setCustomSenderCountry('');
+    } else {
+      setSenderCountry('Autre pays');
+      setCustomSenderCountry(curCountry);
+    }
+
     setSenderCity(currentUser?.city || 'Antananarivo');
+    setSenderProfession(currentUser?.profession || 'Entrepreneur / Porteur de projet');
+    setSenderBio(currentUser?.bioSummary || '');
     setPersonalMessage(
       `Bonjour ${investor.displayName}, votre profil d'investisseur sur SolvaPact Madagascar correspond à notre besoin. Je vous transmets notre dossier ci-joint pour en discuter directement.`
     );
@@ -138,6 +182,14 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
         : undefined;
     let finalSummary = dossierSummary.trim();
     let linkedDossierId: string | undefined = undefined;
+    let finalProjectCountry =
+      projectCountry === 'Autre pays' && customProjectCountry.trim()
+        ? customProjectCountry.trim()
+        : projectCountry;
+    let finalProjectCity = projectCity.trim() || senderCity.trim() || 'Antananarivo';
+    let finalProjectStage: string | undefined = projectStage.trim() || undefined;
+    let finalUseOfFunds: string | undefined = useOfFunds.trim() || undefined;
+    let finalGuaranteeSummary: string | undefined = guaranteeSummary.trim() || undefined;
 
     if (mode === 'existing_dossier') {
       if (!selectedDossier) {
@@ -153,6 +205,17 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
       finalReturnMode = selectedDossier.investmentReturnMode;
       finalEquity = selectedDossier.equityPercentage;
       finalSummary = selectedDossier.description || selectedDossier.contextStory || selectedDossier.title;
+      finalProjectCountry =
+        selectedDossier.projectDetails?.projectCountry ||
+        selectedDossier.applicant.country ||
+        'Madagascar';
+      finalProjectCity =
+        selectedDossier.projectDetails?.projectCity ||
+        selectedDossier.applicant.city ||
+        'Antananarivo';
+      finalProjectStage = selectedDossier.projectDetails?.projectStage;
+      finalUseOfFunds = selectedDossier.projectDetails?.useOfFunds;
+      finalGuaranteeSummary = selectedDossier.guaranteeType;
     } else {
       if (finalTitle.length < 3) {
         setError('Veuillez indiquer un titre de projet clair (minimum 3 caractères).');
@@ -172,13 +235,26 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
       }
     }
 
+    const finalSenderNationality =
+      senderNationality === 'Autre nationalité' && customSenderNationality.trim()
+        ? customSenderNationality.trim()
+        : senderNationality;
+    const finalSenderCountry =
+      senderCountry === 'Autre pays' && customSenderCountry.trim()
+        ? customSenderCountry.trim()
+        : senderCountry;
+
     setIsSending(true);
     try {
       const submission = await sendDirectDossierToInvestor(currentUser.uid || currentUser.id, {
         senderName: senderName.trim(),
         senderEmail: senderEmail.trim(),
         senderPhone: senderPhone.trim() || undefined,
+        senderNationality: finalSenderNationality,
+        senderCountry: finalSenderCountry,
         senderCity: senderCity.trim() || 'Antananarivo',
+        senderProfession: senderProfession.trim() || undefined,
+        senderBio: senderBio.trim() || undefined,
         investorUid: investor.uid,
         investorName: investor.displayName,
         investorEmail: investor.contactEmail,
@@ -186,10 +262,15 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
         dossierTitle: finalTitle,
         dossierType: finalType,
         category: finalCategory,
+        projectCountry: finalProjectCountry,
+        projectCity: finalProjectCity,
+        projectStage: finalProjectStage,
         amountRequested: finalAmount,
         termMonths: finalTerm,
         investmentReturnMode: finalReturnMode,
         equityPercentage: finalEquity,
+        useOfFunds: finalUseOfFunds,
+        guaranteeSummary: finalGuaranteeSummary,
         dossierSummary: finalSummary,
         personalMessage: personalMessage.trim(),
       });
@@ -207,7 +288,7 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
     ? `mailto:${encodeURIComponent(investor.contactEmail)}?subject=${encodeURIComponent(
         `[SolvaPact Madagascar] Dossier : ${sentSubmission.dossierTitle}`
       )}&body=${encodeURIComponent(
-        `Bonjour ${investor.displayName},\n\nJe viens de vous transmettre mon dossier sur SolvaPact Madagascar :\n- Projet : ${sentSubmission.dossierTitle}\n- Montant : ${formatEuro(sentSubmission.amountRequested)} (${formatAriaryApprox(sentSubmission.amountRequested)})\n- Durée : ${sentSubmission.termMonths} mois\n\nRésumé : ${sentSubmission.dossierSummary}\n\nMessage : ${sentSubmission.personalMessage}\n\nMes coordonnées :\n- Nom : ${sentSubmission.senderName}\n- Ville : ${sentSubmission.senderCity}\n- E-mail : ${sentSubmission.senderEmail}${
+        `Bonjour ${investor.displayName},\n\nJe viens de vous transmettre mon dossier sur SolvaPact Madagascar :\n- Projet : ${sentSubmission.dossierTitle}\n- Lieu du projet : ${sentSubmission.projectCity || sentSubmission.senderCity}${sentSubmission.projectCountry ? ` (${sentSubmission.projectCountry})` : ''}\n- Montant : ${formatEuro(sentSubmission.amountRequested)} (${formatAriaryApprox(sentSubmission.amountRequested)})\n- Durée : ${sentSubmission.termMonths} mois${sentSubmission.projectStage ? `\n- Stade : ${sentSubmission.projectStage}` : ''}${sentSubmission.useOfFunds ? `\n- Affectation des fonds : ${sentSubmission.useOfFunds}` : ''}${sentSubmission.guaranteeSummary ? `\n- Garanties : ${sentSubmission.guaranteeSummary}` : ''}\n\nRésumé : ${sentSubmission.dossierSummary}\n\nMessage : ${sentSubmission.personalMessage}\n\nProfil du demandeur :\n- Nom : ${sentSubmission.senderName}\n- Nationalité : ${sentSubmission.senderNationality || 'Non précisée'}\n- Résidence : ${sentSubmission.senderCity}${sentSubmission.senderCountry ? ` (${sentSubmission.senderCountry})` : ''}${sentSubmission.senderProfession ? `\n- Profession : ${sentSubmission.senderProfession}` : ''}\n- E-mail : ${sentSubmission.senderEmail}${
           sentSubmission.senderPhone ? `\n- Téléphone : ${sentSubmission.senderPhone}` : ''
         }`
       )}`
@@ -508,17 +589,107 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
                       />
                     </div>
                   )}
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">
+                      Pays d&apos;implantation du projet *
+                    </label>
+                    <select
+                      value={projectCountry}
+                      onChange={(e) => setProjectCountry(e.target.value)}
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    >
+                      {COUNTRIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                    {projectCountry === 'Autre pays' && (
+                      <input
+                        type="text"
+                        required
+                        placeholder="Précisez le pays du projet"
+                        value={customProjectCountry}
+                        onChange={(e) => setCustomProjectCountry(e.target.value)}
+                        className="w-full mt-1.5 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      />
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">
+                      Ville / Zone du projet *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      list="direct-project-cities"
+                      value={projectCity}
+                      onChange={(e) => setProjectCity(e.target.value)}
+                      placeholder="Antananarivo, Toamasina, Nosy Be..."
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    />
+                    <datalist id="direct-project-cities">
+                      {MADAGASCAR_CITIES.map((c) => (
+                        <option key={c} value={c} />
+                      ))}
+                    </datalist>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">
+                      Stade du projet
+                    </label>
+                    <select
+                      value={projectStage}
+                      onChange={(e) => setProjectStage(e.target.value)}
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    >
+                      <option value="Idée / Étude en cours">Idée / Étude en cours</option>
+                      <option value="En cours de structuration">En cours de structuration</option>
+                      <option value="Prêt à lancer (devis signés)">Prêt à lancer (devis signés)</option>
+                      <option value="Activité déjà existante">Activité déjà existante</option>
+                      <option value="Extension / Développement">Extension / Développement</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">
+                      Garanties ou sûretés proposées
+                    </label>
+                    <input
+                      type="text"
+                      value={guaranteeSummary}
+                      onChange={(e) => setGuaranteeSummary(e.target.value)}
+                      placeholder="Ex: Pacte d'associés, NIF/STAT, nantissement matériel..."
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">
+                      Affectation précise des fonds demandés
+                    </label>
+                    <input
+                      type="text"
+                      value={useOfFunds}
+                      onChange={(e) => setUseOfFunds(e.target.value)}
+                      placeholder="Ex: 60 % équipement & local, 25 % stock initial, 15 % trésorerie"
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    />
+                  </div>
                 </div>
 
                 <div>
                   <label className="text-xs font-semibold text-slate-700 block mb-1">
-                    Résumé structuré du dossier (objectif, usage des fonds, garanties) *
+                    Résumé structuré du dossier (objectif, traction, rentabilité) *
                   </label>
                   <textarea
                     rows={3}
                     required
                     maxLength={2000}
-                    placeholder="Décrivez clairement votre projet, le chiffre d'affaires prévu, les garanties ou justificatifs (NIF/STAT) disponibles..."
+                    placeholder="Décrivez clairement votre projet, le chiffre d'affaires prévu, votre équipe ou les justificatifs (NIF/STAT) disponibles..."
                     value={dossierSummary}
                     onChange={(e) => setDossierSummary(e.target.value)}
                     className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -527,10 +698,10 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
               </div>
             )}
 
-            {/* Sender contact details */}
-            <div className="space-y-3">
+            {/* Sender identity & contact details */}
+            <div className="space-y-3 p-4 rounded-xl bg-slate-50/70 border border-slate-200">
               <span className="text-xs font-bold text-slate-800 block">
-                Vos coordonnées pour que l&apos;investisseur puisse vous répondre
+                Votre profil &amp; coordonnées pour que l&apos;investisseur vous identifie et vous réponde
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -559,6 +730,76 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 block mb-1">
+                    Nationalité *
+                  </label>
+                  <select
+                    value={senderNationality}
+                    onChange={(e) => setSenderNationality(e.target.value)}
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  >
+                    {NATIONALITIES.map((nat) => (
+                      <option key={nat} value={nat}>
+                        {nat}
+                      </option>
+                    ))}
+                  </select>
+                  {senderNationality === 'Autre nationalité' && (
+                    <input
+                      type="text"
+                      required
+                      placeholder="Précisez votre nationalité"
+                      value={customSenderNationality}
+                      onChange={(e) => setCustomSenderNationality(e.target.value)}
+                      className="w-full mt-1.5 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    />
+                  )}
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                    Pays de résidence *
+                  </label>
+                  <select
+                    value={senderCountry}
+                    onChange={(e) => setSenderCountry(e.target.value)}
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  >
+                    {COUNTRIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                  {senderCountry === 'Autre pays' && (
+                    <input
+                      type="text"
+                      required
+                      placeholder="Précisez votre pays"
+                      value={customSenderCountry}
+                      onChange={(e) => setCustomSenderCountry(e.target.value)}
+                      className="w-full mt-1.5 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    />
+                  )}
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                    Ville de résidence *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    list="direct-sender-cities"
+                    value={senderCity}
+                    onChange={(e) => setSenderCity(e.target.value)}
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  />
+                  <datalist id="direct-sender-cities">
+                    {MADAGASCAR_CITIES.map((c) => (
+                      <option key={c} value={c} />
+                    ))}
+                  </datalist>
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">
                     Téléphone / MVola / WhatsApp
                   </label>
                   <input
@@ -569,15 +810,28 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
                     className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                   />
                 </div>
-                <div>
+                <div className="sm:col-span-2">
                   <label className="text-xs font-semibold text-slate-700 block mb-1">
-                    Ville *
+                    Profession / Activité du porteur
                   </label>
                   <input
                     type="text"
-                    required
-                    value={senderCity}
-                    onChange={(e) => setSenderCity(e.target.value)}
+                    value={senderProfession}
+                    onChange={(e) => setSenderProfession(e.target.value)}
+                    placeholder="Ex: Gérant PME, Ingénieur agronome, Commerçant..."
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                    Présentation courte de votre parcours (optionnel)
+                  </label>
+                  <textarea
+                    rows={2}
+                    maxLength={600}
+                    value={senderBio}
+                    onChange={(e) => setSenderBio(e.target.value)}
+                    placeholder="Ex: 7 ans d'expérience dans l'agro-alimentaire à Antananarivo, déjà gérant d'une première boutique rentable."
                     className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                   />
                 </div>

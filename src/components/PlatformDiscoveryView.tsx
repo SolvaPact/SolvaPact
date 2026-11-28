@@ -30,6 +30,8 @@ import {
 import solvapactLogo from '../assets/images/solvapact_logo_1793983769514.jpg';
 import { MadagascarBackdropEffect } from './MadagascarBackdropEffect';
 import { LoyaltyVerifiedBadge } from './LoyaltyVerifiedBadge';
+import { LanguageSwitcher } from './LanguageSwitcher';
+import { useLanguage } from '../contexts/LanguageContext';
 
 const SolvaPactMadagascarBrand: React.FC<{ sizeClass?: string }> = ({
   sizeClass = 'text-lg sm:text-xl',
@@ -72,6 +74,7 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
   onOpenHelp,
   isOnboarding = false,
 }) => {
+  const { t } = useLanguage();
   const loyalty = getLoyaltyStatus(currentUser);
   const nameColorDark = getLoyaltyNameColorClass(loyalty.tier, true);
 
@@ -153,9 +156,9 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-3 text-xs">
+            <div className="flex items-center gap-2.5 text-xs">
               {currentUser && (
-                <div className="flex flex-col text-right leading-tight">
+                <div className="hidden sm:flex flex-col text-right leading-tight">
                   {loyalty.active && loyalty.badgeTitle && (
                     <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider">
                       {loyalty.badgeTitle}
@@ -170,7 +173,7 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
               {!hasScrolledToBottom ? (
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-orange-100 bg-orange-950/70 border border-orange-400/30 px-3 py-1.5 rounded-lg">
                   <ArrowDown className="w-3.5 h-3.5 animate-bounce text-orange-400" />
-                  <span>Lisez jusqu'en bas pour entrer</span>
+                  <span className="hidden sm:inline">Lisez jusqu'en bas pour entrer</span>
                 </span>
               ) : (
                 <button
@@ -178,10 +181,11 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
                   onClick={onExploreMarketplace}
                   className="px-3.5 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <span>Entrer sur le site</span>
+                  <span>{t.discovery.enterSiteBtn}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               )}
+              <LanguageSwitcher dark />
             </div>
           </div>
           <div className="w-full h-1 bg-slate-900">
@@ -201,8 +205,8 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
               <Compass className="w-4 h-4 text-emerald-400" />
               <span>
                 {isOnboarding
-                  ? 'Compte activé · Guide de confiance SolvaPact Madagascar'
-                  : 'Guide complet de confiance · 100 % dédié à Madagascar'}
+                  ? t.discovery.badgeOnboarding
+                  : t.discovery.badgeStandard}
               </span>
             </div>
 
@@ -255,9 +259,9 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
             <div className="p-3.5 rounded-xl bg-white/5 border border-emerald-400/25 flex items-start gap-2.5 text-xs">
               <MapPin className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold text-white">Ancrage 100 % Madagascar</p>
+                <p className="font-bold text-white">{t.discovery.heroTrust1Title}</p>
                 <p className="text-[11px] text-slate-300 mt-0.5 leading-relaxed">
-                  Projets locaux et diaspora malgache réunis sur un réseau dédié avec repères en Euro et Ariary (~Ar).
+                  {t.discovery.heroTrust1Desc}
                 </p>
               </div>
             </div>
@@ -265,9 +269,9 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
             <div className="p-3.5 rounded-xl bg-white/5 border border-orange-400/25 flex items-start gap-2.5 text-xs">
               <ShieldCheck className="w-4 h-4 text-orange-400 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold text-white">Sérieux &amp; pièces vérifiées</p>
+                <p className="font-bold text-white">{t.discovery.heroTrust2Title}</p>
                 <p className="text-[11px] text-slate-300 mt-0.5 leading-relaxed">
-                  NIF, STAT, RCS/SIREN, coordonnées complètes et consentement signé des investisseurs pour rassurer chaque membre.
+                  {t.discovery.heroTrust2Desc}
                 </p>
               </div>
             </div>
@@ -275,9 +279,9 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
             <div className="p-3.5 rounded-xl bg-white/5 border border-amber-400/25 flex items-start gap-2.5 text-xs">
               <Users className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold text-white">Canaux malgaches &amp; diaspora</p>
+                <p className="font-bold text-white">{t.discovery.heroTrust3Title}</p>
                 <p className="text-[11px] text-slate-300 mt-0.5 leading-relaxed">
-                  Règlements directs hors site convenus entre vous : MVola, Orange Money, Airtel Money, BNI, BOA ou virement SEPA.
+                  {t.discovery.heroTrust3Desc}
                 </p>
               </div>
             </div>
@@ -290,7 +294,7 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
                 onClick={onExploreMarketplace}
                 className="px-5 py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer"
               >
-                <span>Accéder aux dossiers en ligne</span>
+                <span>{t.discovery.accessDossiersBtn}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
               {onOpenDeposit && (
@@ -299,7 +303,7 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
                   onClick={onOpenDeposit}
                   className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm border border-orange-300/25 transition-colors cursor-pointer"
                 >
-                  Préparer un dossier gratuitement
+                  {t.discovery.prepFreeBtn}
                 </button>
               )}
               {onOpenContactInvestors && (
@@ -308,7 +312,7 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
                   onClick={onOpenContactInvestors}
                   className="px-5 py-3 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm border border-emerald-400/30 transition-colors cursor-pointer"
                 >
-                  Prendre contact (Investisseurs)
+                  {t.discovery.contactInvestorsBtn}
                 </button>
               )}
             </div>
@@ -319,10 +323,10 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
         <section className="space-y-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-orange-400">
-              1. À quoi sert la plateforme ?
+              {t.discovery.sec1Eyebrow}
             </span>
             <h2 className="text-2xl font-extrabold text-white tracking-tight mt-1">
-              Deux espaces dédiés selon votre situation
+              {t.discovery.sec1Title}
             </h2>
           </div>
 
@@ -331,7 +335,7 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
               <PiggyBank className="w-6 h-6 text-emerald-400" />
               <h3 className="text-base font-bold text-white">Investissements &amp; Projets Madagascar</h3>
               <p className="text-xs text-slate-200/85 leading-relaxed">
-                Entrepreneurs, commerçants, agriculteurs ou porteurs de projets à Madagascar présentent leur besoin (avec justificatifs NIF/STAT ou SIREN) et négocient directement les parts sociales, le partage des revenus ou les modalités avec des investisseurs locaux ou de la diaspora.
+                Entrepreneurs, commerçants, agriculteurs ou porteurs de projets à Madagascar présentent leur besoin (avec pièce d&apos;identité, justificatifs de projet et coordonnées complètes) et négocient directement les parts sociales, le partage des revenus ou les modalités avec des investisseurs locaux ou de la diaspora.
               </p>
             </div>
 
@@ -349,10 +353,10 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
         <section className="space-y-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-orange-400">
-              2. Comment fonctionne le dépôt et la négociation ?
+              {t.discovery.sec2Eyebrow}
             </span>
             <h2 className="text-2xl font-extrabold text-white tracking-tight mt-1">
-              Préparation 100 % gratuite, paiement unique à la publication
+              {t.discovery.sec2Title}
             </h2>
           </div>
 
@@ -442,7 +446,7 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
                 className="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-white font-bold text-xs flex items-center gap-2 shrink-0 cursor-pointer"
               >
                 <Award className="w-4 h-4" />
-                <span>Ouvrir mon Compte Fidélité</span>
+                <span>{t.discovery.openLoyaltyBtn}</span>
               </button>
             )}
           </div>
@@ -603,7 +607,7 @@ export const PlatformDiscoveryView: React.FC<PlatformDiscoveryViewProps> = ({
                 onClick={onExploreMarketplace}
                 className="px-6 py-3.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-extrabold text-sm flex items-center gap-2 transition-all shadow-lg shrink-0 cursor-pointer"
               >
-                <span>Accéder à SolvaPact Madagascar</span>
+                <span>{t.discovery.enterSiteBtn}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

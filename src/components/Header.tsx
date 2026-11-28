@@ -4,6 +4,8 @@ import { getLoyaltyNameColorClass, getLoyaltyStatus } from '../utils/finance';
 import { PlusCircle, LogOut, HelpCircle, Award, Compass, BarChart3, Send } from 'lucide-react';
 import solvapactLogo from '../assets/images/solvapact_logo_1793983769514.jpg';
 import { LoyaltyVerifiedBadge } from './LoyaltyVerifiedBadge';
+import { LanguageSwitcher } from './LanguageSwitcher';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface HeaderProps {
   activeTab: ActiveTab;
@@ -32,6 +34,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenDailyReport,
   unreadIncomingCount = 0,
 }) => {
+  const { t } = useLanguage();
   const investissementCount = dossiers.filter((d) => d.type === 'investissement').length;
   const autreCount = dossiers.filter((d) => d.type === 'autre').length;
   const loyalty = getLoyaltyStatus(currentUser);
@@ -40,7 +43,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-orange-200/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4 h-16">
+        <div className="flex items-center justify-between gap-3 h-16">
           {/* Zone 1: Wordmark & Logo Madagascar */}
           <div className="flex items-center gap-3 shrink-0">
             <button
@@ -77,7 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Zone 2: Navigation Links */}
-          <nav className="hidden xl:flex items-center gap-4 text-xs font-medium text-slate-600">
+          <nav className="hidden xl:flex items-center gap-3.5 text-xs font-medium text-slate-600">
             <button
               onClick={() => setActiveTab('decouverte')}
               className={`hover:text-emerald-800 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1 cursor-pointer ${
@@ -87,7 +90,7 @@ export const Header: React.FC<HeaderProps> = ({
               }`}
             >
               <Compass className="w-3.5 h-3.5" />
-              <span>Découvrir</span>
+              <span>{t.header.discover}</span>
             </button>
 
             <button
@@ -98,7 +101,7 @@ export const Header: React.FC<HeaderProps> = ({
                   : ''
               }`}
             >
-              <span>Investissements</span>
+              <span>{t.header.investments}</span>
               <span className="text-[11px] text-emerald-700 font-mono tabular-nums">
                 ({investissementCount})
               </span>
@@ -112,7 +115,7 @@ export const Header: React.FC<HeaderProps> = ({
                   : ''
               }`}
             >
-              <span>Autres sujets</span>
+              <span>{t.header.otherTopics}</span>
               <span className="text-[11px] text-orange-600 font-mono tabular-nums">
                 ({autreCount})
               </span>
@@ -127,7 +130,7 @@ export const Header: React.FC<HeaderProps> = ({
               }`}
             >
               <Send className="w-3.5 h-3.5" />
-              <span>Prendre contact</span>
+              <span>{t.header.connect}</span>
               {unreadIncomingCount > 0 && (
                 <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-orange-600 text-white text-[10px] font-bold leading-tight tabular-nums">
                   {unreadIncomingCount}
@@ -143,7 +146,7 @@ export const Header: React.FC<HeaderProps> = ({
                   : ''
               }`}
             >
-              Simulateur
+              {t.header.simulator}
             </button>
 
             <button
@@ -154,7 +157,7 @@ export const Header: React.FC<HeaderProps> = ({
                   : ''
               }`}
             >
-              Mes dossiers
+              {t.header.myDossiers}
             </button>
 
             <button
@@ -166,19 +169,19 @@ export const Header: React.FC<HeaderProps> = ({
               }`}
             >
               <HelpCircle className="w-3.5 h-3.5" />
-              <span>Aide & IA</span>
+              <span>{t.header.helpAi}</span>
             </button>
           </nav>
 
-          {/* Zone 3: Primary Action + Loyalty + Auth */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          {/* Zone 3: Primary Action + Loyalty + Auth + Top-Right Language Switcher */}
+          <div className="flex items-center gap-2 shrink-0">
             {currentUser ? (
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={onOpenProfileSettings}
-                  title="Modifier mon statut (Demandeur / Investisseur) et ma lettre de consentement"
-                  className="hidden sm:flex flex-col text-right text-xs px-2.5 py-1 rounded-xl hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-colors cursor-pointer"
+                  title={t.header.profileTooltip}
+                  className="hidden sm:flex flex-col text-right text-xs px-2 py-1 rounded-xl hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-colors cursor-pointer"
                 >
                   {loyalty.active && loyalty.badgeTitle && (
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider leading-none mb-0.5">
@@ -186,21 +189,21 @@ export const Header: React.FC<HeaderProps> = ({
                     </span>
                   )}
                   <span className="inline-flex items-center justify-end gap-1 leading-tight">
-                    <span className={`${nameColorClass} max-w-[148px] truncate`}>
+                    <span className={`${nameColorClass} max-w-[138px] truncate`}>
                       {currentUser.name}
                     </span>
                     {loyalty.active && (
                       <LoyaltyVerifiedBadge tier={loyalty.tier} size="xs" />
                     )}
                   </span>
-                  <span className="text-[10px] text-slate-500 truncate max-w-[165px]">
-                    {currentUser.role === 'investisseur' ? 'Investisseur' : 'Demandeur'} · {currentUser.city}
+                  <span className="text-[10px] text-slate-500 truncate max-w-[155px]">
+                    {currentUser.role === 'investisseur' ? t.header.investorRole : t.header.applicantRole} · {currentUser.city}
                   </span>
                 </button>
                 <button
                   onClick={onLogout}
-                  title="Déconnexion"
-                  aria-label="Déconnexion"
+                  title={t.header.logout}
+                  aria-label={t.header.logout}
                   className="p-2 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
@@ -211,44 +214,47 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={onOpenAuth}
                 className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
               >
-                Connexion
+                {t.header.signIn}
               </button>
             )}
 
-            {/* Owner-only Private Daily Report Button (never rendered for clients) */}
+            {/* Owner-only Private Daily Report Button */}
             {onOpenDailyReport && (
               <button
                 type="button"
                 onClick={onOpenDailyReport}
-                title="Rendu privé de fin de journée"
+                title={t.header.dailyReport}
                 className="hidden sm:flex px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 items-center gap-1.5 shrink-0 cursor-pointer"
               >
                 <BarChart3 className="w-3.5 h-3.5" />
-                <span>Bilan jour</span>
+                <span>{t.header.dailyReport}</span>
               </button>
             )}
 
-            {/* Discreet Loyalty Account Button (no loud tier text displayed) */}
+            {/* Discreet Loyalty Account Button */}
             <button
               onClick={onOpenLoyalty}
-              className={`hidden sm:flex px-3 py-1.5 rounded-lg text-xs font-bold transition-all items-center gap-1.5 shrink-0 shadow-2xs cursor-pointer ${
+              className={`hidden sm:flex px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all items-center gap-1.5 shrink-0 shadow-2xs cursor-pointer ${
                 loyalty.active
                   ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
                   : 'bg-amber-500 text-slate-950 hover:bg-amber-400'
               }`}
             >
               <Award className="w-3.5 h-3.5" />
-              <span>Compte Fidélité</span>
+              <span>{t.header.loyaltyAccount}</span>
             </button>
 
             {/* Primary Action Button */}
             <button
               onClick={onOpenDeposit}
-              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-orange-600 rounded-lg hover:bg-orange-500 transition-colors whitespace-nowrap shrink-0 shadow-sm cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-orange-600 rounded-lg hover:bg-orange-500 transition-colors whitespace-nowrap shrink-0 shadow-sm cursor-pointer"
             >
               <PlusCircle className="w-3.5 h-3.5" />
-              <span>Déposer un dossier</span>
+              <span className="hidden sm:inline">{t.header.depositDossier}</span>
             </button>
+
+            {/* Top-Right Language Switcher (FR / EN / MG) */}
+            <LanguageSwitcher />
           </div>
         </div>
       </div>
@@ -263,7 +269,7 @@ export const Header: React.FC<HeaderProps> = ({
               : 'text-slate-600'
           }`}
         >
-          Découvrir
+          {t.header.discover}
         </button>
         <button
           onClick={() => setActiveTab('investissement')}
@@ -273,7 +279,7 @@ export const Header: React.FC<HeaderProps> = ({
               : 'text-slate-600'
           }`}
         >
-          Invest. ({investissementCount})
+          {t.header.investmentsShort} ({investissementCount})
         </button>
         <button
           onClick={() => setActiveTab('autre')}
@@ -281,7 +287,7 @@ export const Header: React.FC<HeaderProps> = ({
             activeTab === 'autre' ? 'font-bold text-orange-600 border-b-2 border-orange-600' : 'text-slate-600'
           }`}
         >
-          Autres ({autreCount})
+          {t.header.otherTopicsShort} ({autreCount})
         </button>
         <button
           onClick={() => setActiveTab('prendre_contact')}
@@ -291,7 +297,7 @@ export const Header: React.FC<HeaderProps> = ({
               : 'text-slate-600'
           }`}
         >
-          <span>Prendre contact</span>
+          <span>{t.header.connect}</span>
           {unreadIncomingCount > 0 && (
             <span className="px-1.5 rounded-full bg-orange-600 text-white text-[10px] font-bold">
               {unreadIncomingCount}
@@ -304,7 +310,7 @@ export const Header: React.FC<HeaderProps> = ({
             activeTab === 'simulateur' ? 'font-bold text-slate-900 border-b-2 border-slate-900' : 'text-slate-600'
           }`}
         >
-          Simulateur
+          {t.header.simulator}
         </button>
         <button
           onClick={() => setActiveTab('mes_dossiers')}
@@ -312,20 +318,20 @@ export const Header: React.FC<HeaderProps> = ({
             activeTab === 'mes_dossiers' ? 'font-bold text-slate-900 border-b-2 border-slate-900' : 'text-slate-600'
           }`}
         >
-          Mes dossiers
+          {t.header.myDossiers}
         </button>
         <button
           onClick={onOpenLoyalty}
           className="min-h-[36px] py-1 px-2.5 whitespace-nowrap text-amber-800 font-semibold cursor-pointer"
         >
-          Fidélité
+          {t.header.loyaltyShort}
         </button>
         {currentUser && onOpenProfileSettings && (
           <button
             onClick={onOpenProfileSettings}
             className="min-h-[36px] py-1 px-2.5 whitespace-nowrap text-slate-700 font-semibold cursor-pointer"
           >
-            Mon profil
+            {t.header.myProfile}
           </button>
         )}
         {onOpenDailyReport && (
@@ -333,7 +339,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onOpenDailyReport}
             className="min-h-[36px] py-1 px-2.5 whitespace-nowrap text-slate-800 font-bold cursor-pointer"
           >
-            Bilan
+            {t.header.reportShort}
           </button>
         )}
         <button
@@ -342,7 +348,7 @@ export const Header: React.FC<HeaderProps> = ({
             activeTab === 'aide' ? 'font-bold text-emerald-800 border-b-2 border-emerald-800' : 'text-slate-600'
           }`}
         >
-          Aide &amp; IA
+          {t.header.helpAi}
         </button>
       </div>
     </header>

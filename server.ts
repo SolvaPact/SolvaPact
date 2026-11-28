@@ -800,9 +800,10 @@ async function startServer() {
 
   app.post('/api/solvasolution/chat', aiRateLimiter, async (req: Request, res: Response) => {
     try {
-      const { message, history, userContext } = req.body as {
+      const { message, history, userContext, language } = req.body as {
         message?: string;
         history?: ChatTurn[];
+        language?: 'fr' | 'en' | 'mg';
         userContext?: { name?: string; profession?: string; loyaltyTier?: string; exp?: number };
       };
 
@@ -833,7 +834,14 @@ async function startServer() {
           ? val.replace(/[\r\n]+/g, ' ').trim().slice(0, 60) || fallback
           : fallback;
 
-      const contextNote = userContext?.name
+      const languageNote =
+        language === 'en'
+          ? '\nLANGUE OBLIGATOIRE DE RÉPONSE : Réponds intégralement en anglais (English), clairement et naturellement.'
+          : language === 'mg'
+          ? '\nLANGUE OBLIGATOIRE DE RÉPONSE : Réponds intégralement en malgache (Malagasy), mazava sy mahafinaritra.'
+          : '\nLANGUE OBLIGATOIRE DE RÉPONSE : Réponds en français.';
+
+      const contextNote = (userContext?.name
         ? `\nContexte de la session actuelle (usage privé pour personnaliser ton accueil uniquement) : Prénom/Nom=${sanitizeField(
             userContext.name,
             'Membre'
@@ -844,7 +852,7 @@ async function startServer() {
             userContext.loyaltyTier,
             'Standard'
           )}, EXP=${Math.max(0, Number(userContext.exp) || 0)}.`
-        : '';
+        : '') + languageNote;
 
       const rawTurns = [
         ...(Array.isArray(history) ? history.slice(-10) : [])

@@ -1,5 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { onAuthStateChanged, signOut } from 'firebase/auth';
+import {
+  browserPopupRedirectResolver,
+  getRedirectResult,
+  onAuthStateChanged,
+  signOut,
+} from 'firebase/auth';
 import {
   AttachmentUploadPayload,
   DirectSubmission,
@@ -45,6 +50,11 @@ import { InvestorContactView } from './components/InvestorContactView';
 import { SendDossierToInvestorModal } from './components/SendDossierToInvestorModal';
 import { InvestorProfileSettingsModal } from './components/InvestorProfileSettingsModal';
 import {
+  MADAGASCAR_SECTION_BG,
+  MadagascarBackdropEffect,
+  MadagascarBackdropVariant,
+} from './components/MadagascarBackdropEffect';
+import {
   BASE_PUBLICATION_PRICE,
   EXP_PER_DOSSIER,
   LOYALTY_ACTIVATION_PRICE,
@@ -68,8 +78,10 @@ import {
   ExternalLink,
   CheckCircle2,
 } from 'lucide-react';
+import { useLanguage } from './contexts/LanguageContext';
 
 export default function App() {
+  const { t } = useLanguage();
   const [dossiers, setDossiers] = useState<Dossier[]>([]);
   const [dossiersLoading, setDossiersLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -121,6 +133,9 @@ export default function App() {
 
   // Firebase Auth listener -> hydrate Firestore user profile
   useEffect(() => {
+    getRedirectResult(auth, browserPopupRedirectResolver).catch((err) => {
+      console.warn('Redirect sign-in result check:', err);
+    });
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       if (!fbUser) {
         setCurrentUser(null);
@@ -287,6 +302,12 @@ export default function App() {
         return (
           d.title.toLowerCase().includes(q) ||
           d.applicant.city.toLowerCase().includes(q) ||
+          (d.applicant.country || '').toLowerCase().includes(q) ||
+          (d.applicant.nationality || '').toLowerCase().includes(q) ||
+          (d.applicant.profession || '').toLowerCase().includes(q) ||
+          (d.projectDetails?.projectCity || '').toLowerCase().includes(q) ||
+          (d.projectDetails?.projectRegion || '').toLowerCase().includes(q) ||
+          (d.projectDetails?.projectCountry || '').toLowerCase().includes(q) ||
           d.category.toLowerCase().includes(q) ||
           d.description.toLowerCase().includes(q)
         );
@@ -616,7 +637,7 @@ export default function App() {
         </div>
       )}
 
-      <main className="flex-1">
+      <main className="flex-1 flex flex-col">
         {/* VIEW: DÉCOUVERTE / EXPLICATION DU SITE */}
         {activeTab === 'decouverte' && (
           <PlatformDiscoveryView
@@ -636,65 +657,74 @@ export default function App() {
         {/* VIEW: EXPLORER / INVESTISSEMENT / AUTRE */}
         {(activeTab === 'explorer' ||
           activeTab === 'investissement' ||
-          activeTab === 'autre') && (
-          <div>
-            {activeTab === 'explorer' && (
-              <HeroBanner
-                onExplore={() => {
-                  const el = document.getElementById('market-lanes-section');
-                  el?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                onDeposit={() => handleOpenDepositWithType('investissement')}
-                onOpenContactInvestors={() => setActiveTab('prendre_contact')}
-                totalVolume={formatEuro(dossiers.reduce((acc, d) => acc + d.amountRequested, 0))}
-                activeCount={dossiers.length}
-              />
-            )}
+          activeTab === 'autre') && (() => {
+          const catalogVariant: MadagascarBackdropVariant =
+            activeTab === 'investissement'
+              ? 'invest'
+              : activeTab === 'autre'
+              ? 'other'
+              : 'explorer';
+          return (
+            <div className={`relative flex-1 overflow-hidden ${MADAGASCAR_SECTION_BG[catalogVariant]}`}>
+              <MadagascarBackdropEffect variant={catalogVariant} />
+              <div className="relative z-10">
+                {activeTab === 'explorer' && (
+                  <HeroBanner
+                    onExplore={() => {
+                      const el = document.getElementById('market-lanes-section');
+                      el?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    onDeposit={() => handleOpenDepositWithType('investissement')}
+                    onOpenContactInvestors={() => setActiveTab('prendre_contact')}
+                    totalVolume={formatEuro(dossiers.reduce((acc, d) => acc + d.amountRequested, 0))}
+                    activeCount={dossiers.length}
+                  />
+                )}
 
-            {activeTab === 'explorer' && (
-              <MarketTrustSection
-                dossiers={dossiers}
-                onSelectDossier={(d) => setSelectedDossierForDetail(d)}
-                onStartNegotiation={(d) => handleOpenContact(d)}
-                onOpenDepositWithType={(type) => handleOpenDepositWithType(type)}
-                canDelete={canMarkDossierAccepted}
-                onDeleteDossier={handleDeleteDossier}
-              />
-            )}
+                {activeTab === 'explorer' && (
+                  <MarketTrustSection
+                    dossiers={dossiers}
+                    onSelectDossier={(d) => setSelectedDossierForDetail(d)}
+                    onStartNegotiation={(d) => handleOpenContact(d)}
+                    onOpenDepositWithType={(type) => handleOpenDepositWithType(type)}
+                    canDelete={canMarkDossierAccepted}
+                    onDeleteDossier={handleDeleteDossier}
+                  />
+                )}
 
-            {activeTab === 'explorer' && (
-              <MadagascarActionHub
-                onOpenCreateDossier={() => handleOpenDepositWithType('investissement')}
-                onOpenSimulateur={() => setActiveTab('simulateur')}
-                onOpenContactInvestors={() => setActiveTab('prendre_contact')}
-                onOpenHelp={() => setActiveTab('aide')}
-                onOpenDepositWithAmount={(amountEuro) =>
-                  handleOpenDepositWithType('investissement', amountEuro)
-                }
-              />
-            )}
+                {activeTab === 'explorer' && (
+                  <MadagascarActionHub
+                    onOpenCreateDossier={() => handleOpenDepositWithType('investissement')}
+                    onOpenSimulateur={() => setActiveTab('simulateur')}
+                    onOpenContactInvestors={() => setActiveTab('prendre_contact')}
+                    onOpenHelp={() => setActiveTab('aide')}
+                    onOpenDepositWithAmount={(amountEuro) =>
+                      handleOpenDepositWithType('investissement', amountEuro)
+                    }
+                  />
+                )}
 
-            {(activeTab === 'investissement' || activeTab === 'autre') && (
-              <section id="catalogue-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-              <div className="mb-6 p-6 rounded-2xl bg-gradient-to-br from-white via-white to-orange-50/40 border border-orange-200/70 shadow-xs">
+                {(activeTab === 'investissement' || activeTab === 'autre') && (
+                  <section id="catalogue-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div className="mb-6 p-6 rounded-2xl bg-gradient-to-br from-white/95 via-white/95 to-orange-50/90 backdrop-blur-md border border-orange-200/70 shadow-xl">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-orange-600 block mb-1">
                       {activeTab === 'investissement'
-                        ? "Onglet 1 · Demandes d'investissement & Projets Madagascar"
-                        : 'Onglet 2 · Autres sujets & Besoins divers'}
+                        ? t.catalog.eyebrowInvest
+                        : t.catalog.eyebrowOther}
                     </span>
                     <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
                       {activeTab === 'investissement'
-                        ? "Dossiers d'investissement & financements"
-                        : "Dossiers d'autres sujets & accompagnements"}
+                        ? t.catalog.titleInvest
+                        : t.catalog.titleOther}
                     </h2>
                     <p className="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
-                      Préparation du dossier gratuite · Publication en ligne à{' '}
+                      {t.catalog.subtitlePrep}{' '}
                       <strong>{formatEuro(loyalty.publicationPrice)}</strong>{' '}
                       <span className="text-slate-400">({formatAriaryApprox(loyalty.publicationPrice)})</span>{' '}
-                      {loyalty.discountPct > 0 ? `(Tarif ${loyalty.label} -${loyalty.discountPct} %)` : ''}{' '}
-                      · <strong>Accord direct 100 % net</strong> · Transferts MVola, Orange Money ou virement entre vous hors site.
+                      {loyalty.discountPct > 0 ? `(${loyalty.label} -${loyalty.discountPct} %)` : ''}{' '}
+                      · <strong>{t.catalog.subtitleDirect}</strong> · {t.catalog.subtitleTransfers}
                     </p>
                   </div>
 
@@ -708,12 +738,12 @@ export default function App() {
                   >
                     <PlusCircle className="w-4 h-4" />
                     <span>
-                      Déposer dans cet onglet (
+                      {t.catalog.depositInTab} (
                       {activeTab === 'investissement'
-                        ? 'Investissement'
+                        ? t.catalog.investLabel
                         : activeTab === 'autre'
-                        ? 'Autre sujet'
-                        : 'Nouveau dossier'}
+                        ? t.catalog.otherLabel
+                        : t.catalog.newDossierLabel}
                       )
                     </span>
                   </button>
@@ -731,7 +761,7 @@ export default function App() {
                   >
                     <PiggyBank className="w-3.5 h-3.5" />
                     <span>
-                      Onglet Investissement (
+                      {t.catalog.tabInvestBtn} (
                       {dossiers.filter((d) => d.type === 'investissement').length})
                     </span>
                   </button>
@@ -746,7 +776,7 @@ export default function App() {
                   >
                     <FolderOpen className="w-3.5 h-3.5" />
                     <span>
-                      Onglet Autre sujet ({dossiers.filter((d) => d.type === 'autre').length})
+                      {t.catalog.tabOtherBtn} ({dossiers.filter((d) => d.type === 'autre').length})
                     </span>
                   </button>
 
@@ -754,19 +784,19 @@ export default function App() {
                     onClick={() => setActiveTab('explorer')}
                     className="px-3 py-2 text-xs font-medium rounded-xl transition-all cursor-pointer text-slate-500 hover:text-slate-800"
                   >
-                    Tous ({dossiers.length})
+                    {t.catalog.allBtn} ({dossiers.length})
                   </button>
                 </div>
               </div>
 
               {/* Search, Category, Status and Sorting */}
-              <div className="bg-white rounded-xl border border-slate-200 p-3.5 mb-6 space-y-3 text-xs">
+              <div className="bg-white/95 backdrop-blur-md rounded-xl border border-slate-200 p-3.5 mb-6 space-y-3 text-xs shadow-lg">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                   <div className="relative w-full lg:w-80">
                     <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
-                      placeholder="Filtrer par ville (Antananarivo, Toamasina...), secteur..."
+                      placeholder={t.catalog.searchPlaceholder}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-orange-500"
@@ -775,12 +805,12 @@ export default function App() {
 
                   <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-start lg:justify-end">
                     <select
-                      aria-label="Filtrer par secteur"
+                      aria-label={t.catalog.allSectors}
                       value={categoryFilter}
                       onChange={(e) => setCategoryFilter(e.target.value)}
                       className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-orange-500 cursor-pointer"
                     >
-                      <option value="all">Tous secteurs</option>
+                      <option value="all">{t.catalog.allSectors}</option>
                       {availableCategories.map((cat) => (
                         <option key={cat} value={cat}>
                           {cat}
@@ -789,7 +819,7 @@ export default function App() {
                     </select>
 
                     <select
-                      aria-label="Filtrer par statut"
+                      aria-label={t.catalog.allStatuses}
                       value={statusFilter}
                       onChange={(e) =>
                         setStatusFilter(
@@ -798,33 +828,33 @@ export default function App() {
                       }
                       className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-orange-500 cursor-pointer"
                     >
-                      <option value="all">Tous statuts</option>
-                      <option value="open">Ouverts</option>
-                      <option value="in_negotiation">En négociation</option>
-                      <option value="agreement_reached">Accord conclu</option>
+                      <option value="all">{t.catalog.allStatuses}</option>
+                      <option value="open">{t.catalog.openStatus}</option>
+                      <option value="in_negotiation">{t.catalog.negotiationStatus}</option>
+                      <option value="agreement_reached">{t.catalog.agreementStatus}</option>
                     </select>
 
                     <select
-                      aria-label="Filtrer par montant"
+                      aria-label={t.catalog.allAmounts}
                       value={amountRange}
                       onChange={(e) => setAmountRange(e.target.value as 'all' | 'small' | 'medium' | 'large')}
                       className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-orange-500 cursor-pointer"
                     >
-                      <option value="all">Tous montants</option>
-                      <option value="small">&lt; 5 000 € (~25M Ar)</option>
-                      <option value="medium">5 000 € à 20 000 €</option>
-                      <option value="large">&gt; 20 000 € (~99M Ar+)</option>
+                      <option value="all">{t.catalog.allAmounts}</option>
+                      <option value="small">{t.catalog.under5k}</option>
+                      <option value="medium">{t.catalog.between5k20k}</option>
+                      <option value="large">{t.catalog.over20k}</option>
                     </select>
 
                     <select
-                      aria-label="Trier les dossiers"
+                      aria-label={t.catalog.sortRecent}
                       value={sortBy}
                       onChange={(e) => setSortBy(e.target.value as 'recent' | 'amount_asc' | 'amount_desc')}
                       className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-orange-500 cursor-pointer"
                     >
-                      <option value="recent">Plus récents (Diamond 1er)</option>
-                      <option value="amount_asc">Montant croissant</option>
-                      <option value="amount_desc">Montant décroissant</option>
+                      <option value="recent">{t.catalog.sortRecent}</option>
+                      <option value="amount_asc">{t.catalog.sortAsc}</option>
+                      <option value="amount_desc">{t.catalog.sortDesc}</option>
                     </select>
                   </div>
                 </div>
@@ -832,8 +862,9 @@ export default function App() {
                 <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px] text-slate-500">
                   <span>
                     <strong className="text-slate-900 tabular-nums">{displayedDossiers.length}</strong>{' '}
-                    dossier{displayedDossiers.length > 1 ? 's' : ''} affiché
-                    {displayedDossiers.length > 1 ? 's' : ''}
+                    {displayedDossiers.length > 1
+                      ? t.catalog.dossierShownPlural
+                      : t.catalog.dossierShownSingular}
                   </span>
                   {hasActiveFilters && (
                     <button
@@ -841,7 +872,7 @@ export default function App() {
                       onClick={resetAllFilters}
                       className="text-orange-600 hover:text-orange-700 font-semibold underline cursor-pointer"
                     >
-                      Réinitialiser les filtres
+                      {t.catalog.resetFilters}
                     </button>
                   )}
                 </div>
@@ -890,21 +921,20 @@ export default function App() {
                   ))}
                 </div>
               ) : (
-                <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center max-w-xl mx-auto shadow-xs">
+                <div className="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-12 text-center max-w-xl mx-auto shadow-xl">
                   <div className="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center mx-auto mb-4">
                     <Inbox className="w-6 h-6" />
                   </div>
                   <h3 className="text-base font-bold text-slate-900">
-                    Aucun dossier dans l'onglet{' '}
+                    {t.catalog.emptyTitlePrefix}{' '}
                     {activeTab === 'investissement'
-                      ? 'Investissement'
+                      ? t.catalog.investLabel
                       : activeTab === 'autre'
-                      ? 'Autre sujet'
-                      : 'actuel'}
+                      ? t.catalog.otherLabel
+                      : ''}
                   </h3>
                   <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                    Préparez votre dossier gratuitement avec SolvaSolution. Vous ne réglez{' '}
-                    {formatEuro(BASE_PUBLICATION_PRICE)} (ou tarif réduit Fidélité) qu'au moment de la publication en ligne.
+                    {t.catalog.emptyDesc}
                   </p>
                   <button
                     onClick={() =>
@@ -915,192 +945,210 @@ export default function App() {
                     className="mt-5 px-5 py-2.5 text-xs font-bold text-white bg-orange-600 rounded-xl hover:bg-orange-500 transition-colors inline-flex items-center gap-2 shadow-xs cursor-pointer"
                   >
                     <PlusCircle className="w-4 h-4" />
-                    <span>Préparer un dossier gratuitement</span>
+                    <span>{t.catalog.emptyBtn}</span>
                   </button>
                 </div>
               )}
-              </section>
-            )}
-          </div>
-        )}
+                  </section>
+                )}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* VIEW: MES DOSSIERS */}
         {activeTab === 'mes_dossiers' && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h1 className="text-2xl font-bold text-slate-900">Mes dossiers & Négociations</h1>
-                <p className="text-xs text-slate-500 mt-1">
-                  Suivez vos demandes publiées et répondez en temps réel aux investisseurs intéressés.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3">
-                {myDossiers.length > 0 &&
-                  (confirmClearTests ? (
-                    <div className="flex items-center gap-1.5 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
-                      <span className="text-[11px] font-semibold text-rose-800">
-                        Supprimer mes dossiers ?
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleClearAllTests}
-                        className="px-2 py-0.5 text-[11px] font-bold text-white bg-rose-600 hover:bg-rose-700 rounded transition-colors"
-                      >
-                        Oui
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmClearTests(false)}
-                        className="px-1.5 py-0.5 text-[11px] font-medium text-slate-600 hover:text-slate-900"
-                      >
-                        Non
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmClearTests(true)}
-                      className="px-3 py-2 text-xs font-medium text-slate-500 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors flex items-center gap-1.5"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>Tout effacer</span>
-                    </button>
-                  ))}
-                <button
-                  onClick={() => handleOpenDepositWithType('investissement')}
-                  className="px-4 py-2 text-xs font-bold text-white bg-orange-600 rounded-xl hover:bg-orange-500 transition-colors flex items-center gap-1.5 self-start shadow-xs cursor-pointer"
-                >
-                  <PlusCircle className="w-4 h-4" />
-                  <span>Nouveau dossier</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Creator Live Investor Inquiries */}
-            {currentUser && creatorThreads.length > 0 && (
-              <div className="p-5 rounded-2xl bg-white border border-orange-200 shadow-xs space-y-3">
-                <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                  <MessageSquare className="w-4 h-4 text-orange-600" />
-                  <span>Investisseurs intéressés en direct ({creatorThreads.length})</span>
+          <div className={`relative flex-1 overflow-hidden ${MADAGASCAR_SECTION_BG.dossiers}`}>
+            <MadagascarBackdropEffect variant="dossiers" />
+            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h1 className="text-2xl font-bold text-white">{t.myDossiers.title}</h1>
+                  <p className="text-xs text-slate-300 mt-1">
+                    {t.myDossiers.subtitle}
+                  </p>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {creatorThreads.map((th) => {
-                    const matchedDossier = dossiers.find((d) => d.id === th.dossierId);
-                    return (
-                      <div
-                        key={th.id}
-                        className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3"
-                      >
-                        <div className="min-w-0">
-                          <span className="text-xs font-bold text-slate-900 block truncate">
-                            {th.investorName} · {th.dossierTitle}
-                          </span>
-                          <span className="text-[11px] text-slate-500">
-                            {th.updatedAtLabel ? `Mis à jour le ${th.updatedAtLabel}` : 'Canal actif'}
-                            {th.sharedCreatorEmail ? ' · Coordonnées partagées' : ''}
-                          </span>
-                        </div>
-                        {matchedDossier && (
-                          <button
-                            type="button"
-                            onClick={() => handleOpenContact(matchedDossier, th)}
-                            className="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shrink-0 cursor-pointer"
-                          >
-                            Répondre
-                          </button>
-                        )}
+
+                <div className="flex items-center gap-3">
+                  {myDossiers.length > 0 &&
+                    (confirmClearTests ? (
+                      <div className="flex items-center gap-1.5 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
+                        <span className="text-[11px] font-semibold text-rose-800">
+                          {t.myDossiers.deleteMineQuestion}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleClearAllTests}
+                          className="px-2 py-0.5 text-[11px] font-bold text-white bg-rose-600 hover:bg-rose-700 rounded transition-colors cursor-pointer"
+                        >
+                          {t.myDossiers.yes}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmClearTests(false)}
+                          className="px-1.5 py-0.5 text-[11px] font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
+                        >
+                          {t.myDossiers.no}
+                        </button>
                       </div>
-                    );
-                  })}
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmClearTests(true)}
+                        className="px-3 py-2 text-xs font-medium text-slate-200 hover:text-rose-200 bg-white/10 hover:bg-rose-500/20 border border-white/15 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>{t.myDossiers.clearAll}</span>
+                      </button>
+                    ))}
+                  <button
+                    onClick={() => handleOpenDepositWithType('investissement')}
+                    className="px-4 py-2 text-xs font-bold text-white bg-orange-600 rounded-xl hover:bg-orange-500 transition-colors flex items-center gap-1.5 self-start shadow-md cursor-pointer"
+                  >
+                    <PlusCircle className="w-4 h-4" />
+                    <span>{t.myDossiers.newDossier}</span>
+                  </button>
                 </div>
               </div>
-            )}
 
-            {myDossiers.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {myDossiers.map((dossier) => (
-                  <DossierCard
-                    key={dossier.id}
-                    dossier={dossier}
-                    onSelect={(d) => setSelectedDossierForDetail(d)}
-                    onStartNegotiation={(d) => handleOpenContact(d)}
-                    onDelete={handleDeleteDossier}
-                    canMarkAccepted={canMarkDossierAccepted(dossier)}
-                    onMarkAccepted={handleMarkDossierAccepted}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center max-w-lg mx-auto">
-                <FileCheck className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-                <h3 className="text-base font-bold text-slate-900">
-                  {currentUser
-                    ? "Vous n'avez pas encore de dossier publié"
-                    : 'Connectez-vous pour retrouver vos dossiers'}
-                </h3>
-                <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                  {currentUser
-                    ? `Remplissez votre dossier gratuitement puis réglez ${formatEuro(loyalty.publicationPrice)} à la dernière étape pour le publier.`
-                    : 'Connectez-vous gratuitement avec Google pour publier un dossier ou suivre vos échanges avec les investisseurs.'}
-                </p>
-                <button
-                  onClick={() =>
-                    currentUser ? handleOpenDepositWithType('investissement') : setIsAuthModalOpen(true)
-                  }
-                  className="mt-5 px-5 py-2.5 text-xs font-bold text-white bg-orange-600 rounded-xl hover:bg-orange-500 transition-colors inline-flex items-center gap-2 shadow-xs cursor-pointer"
-                >
-                  <PlusCircle className="w-4 h-4" />
-                  <span>{currentUser ? 'Déposer un dossier' : 'Connexion Google gratuite'}</span>
-                </button>
-              </div>
-            )}
+              {/* Creator Live Investor Inquiries */}
+              {currentUser && creatorThreads.length > 0 && (
+                <div className="p-5 rounded-2xl bg-white/95 backdrop-blur-md border border-orange-200 shadow-xl space-y-3">
+                  <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                    <MessageSquare className="w-4 h-4 text-orange-600" />
+                    <span>{t.myDossiers.liveInvestorsPrefix} ({creatorThreads.length})</span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {creatorThreads.map((th) => {
+                      const matchedDossier = dossiers.find((d) => d.id === th.dossierId);
+                      return (
+                        <div
+                          key={th.id}
+                          className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3"
+                        >
+                          <div className="min-w-0">
+                            <span className="text-xs font-bold text-slate-900 block truncate">
+                              {th.investorName} · {th.dossierTitle}
+                            </span>
+                            <span className="text-[11px] text-slate-500">
+                              {th.updatedAtLabel ? `${t.myDossiers.updatedOn} ${th.updatedAtLabel}` : t.myDossiers.activeChannel}
+                              {th.sharedCreatorEmail ? ` · ${t.myDossiers.contactShared}` : ''}
+                            </span>
+                          </div>
+                          {matchedDossier && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenContact(matchedDossier, th)}
+                              className="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shrink-0 cursor-pointer"
+                            >
+                              {t.myDossiers.replyBtn}
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {myDossiers.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {myDossiers.map((dossier) => (
+                    <DossierCard
+                      key={dossier.id}
+                      dossier={dossier}
+                      onSelect={(d) => setSelectedDossierForDetail(d)}
+                      onStartNegotiation={(d) => handleOpenContact(d)}
+                      onDelete={handleDeleteDossier}
+                      canMarkAccepted={canMarkDossierAccepted(dossier)}
+                      onMarkAccepted={handleMarkDossierAccepted}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-12 text-center max-w-lg mx-auto shadow-xl">
+                  <FileCheck className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+                  <h3 className="text-base font-bold text-slate-900">
+                    {currentUser
+                      ? t.myDossiers.emptyAuthTitle
+                      : t.myDossiers.emptyGuestTitle}
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                    {currentUser
+                      ? `${t.myDossiers.emptyAuthDescPrefix} ${formatEuro(loyalty.publicationPrice)} ${t.myDossiers.emptyAuthDescSuffix}`
+                      : t.myDossiers.emptyGuestDesc}
+                  </p>
+                  <button
+                    onClick={() =>
+                      currentUser ? handleOpenDepositWithType('investissement') : setIsAuthModalOpen(true)
+                    }
+                    className="mt-5 px-5 py-2.5 text-xs font-bold text-white bg-orange-600 rounded-xl hover:bg-orange-500 transition-colors inline-flex items-center gap-2 shadow-xs cursor-pointer"
+                  >
+                    <PlusCircle className="w-4 h-4" />
+                    <span>{currentUser ? t.header.depositDossier : t.myDossiers.googleLoginBtn}</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
         {/* VIEW: PRENDRE CONTACT (ANNUAIRE INVESTISSEURS & ENVOI DIRECT) */}
         {activeTab === 'prendre_contact' && (
-          <InvestorContactView
-            currentUser={currentUser}
-            investors={investorDirectory}
-            incomingSubmissions={incomingSubmissions}
-            sentSubmissions={sentSubmissions}
-            adminSubmissions={adminAllSubmissions}
-            isAdmin={isOwner}
-            dossiers={dossiers}
-            onOpenAuth={() => setIsAuthModalOpen(true)}
-            onUserUpdated={(updatedUser) => setCurrentUser(applyOwnerGoldStatus(updatedUser))}
-            onSendDossierToInvestor={(inv) =>
-              requireAuth(() => {
-                setSelectedInvestorForSend(inv);
-              })
-            }
-            onSelectDossier={(d) => setSelectedDossierForDetail(d)}
-            onOpenDeposit={() => handleOpenDepositWithType('investissement')}
-            onInvestorRemoved={(uid) =>
-              setInvestorDirectory((prev) => prev.filter((item) => item.uid !== uid))
-            }
-          />
+          <div className={`relative flex-1 overflow-hidden ${MADAGASCAR_SECTION_BG.connect}`}>
+            <MadagascarBackdropEffect variant="connect" />
+            <div className="relative z-10">
+              <InvestorContactView
+                currentUser={currentUser}
+                investors={investorDirectory}
+                incomingSubmissions={incomingSubmissions}
+                sentSubmissions={sentSubmissions}
+                adminSubmissions={adminAllSubmissions}
+                isAdmin={isOwner}
+                dossiers={dossiers}
+                onOpenAuth={() => setIsAuthModalOpen(true)}
+                onUserUpdated={(updatedUser) => setCurrentUser(applyOwnerGoldStatus(updatedUser))}
+                onSendDossierToInvestor={(inv) =>
+                  requireAuth(() => {
+                    setSelectedInvestorForSend(inv);
+                  })
+                }
+                onSelectDossier={(d) => setSelectedDossierForDetail(d)}
+                onOpenDeposit={() => handleOpenDepositWithType('investissement')}
+                onInvestorRemoved={(uid) =>
+                  setInvestorDirectory((prev) => prev.filter((item) => item.uid !== uid))
+                }
+              />
+            </div>
+          </div>
         )}
 
         {/* VIEW: SIMULATEUR FINANCIER */}
         {activeTab === 'simulateur' && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <FinanceCalculator
-              onOpenDepositWithParams={(type, amount, term) => {
-                handleOpenDepositWithType(type, amount, term);
-              }}
-            />
+          <div className={`relative flex-1 overflow-hidden ${MADAGASCAR_SECTION_BG.simulator}`}>
+            <MadagascarBackdropEffect variant="simulator" />
+            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+              <FinanceCalculator
+                onOpenDepositWithParams={(type, amount, term) => {
+                  handleOpenDepositWithType(type, amount, term);
+                }}
+              />
+            </div>
           </div>
         )}
 
         {/* VIEW: CENTRE D'AIDE (SOLVASOLUTION IA + ESCALADE HUMAINE) */}
         {activeTab === 'aide' && (
-          <HelpView
-            onNavigateToTab={setActiveTab}
-            currentUser={currentUser}
-            onStartGuidedDossier={handleStartGuidedDossier}
-          />
+          <div className={`relative flex-1 overflow-hidden ${MADAGASCAR_SECTION_BG.help}`}>
+            <MadagascarBackdropEffect variant="help" />
+            <div className="relative z-10">
+              <HelpView
+                onNavigateToTab={setActiveTab}
+                currentUser={currentUser}
+                onStartGuidedDossier={handleStartGuidedDossier}
+              />
+            </div>
+          </div>
         )}
       </main>
 
@@ -1204,10 +1252,10 @@ export default function App() {
             <div className="space-y-1 max-w-2xl">
               <div className="flex items-center gap-2 text-slate-900 font-bold text-sm">
                 <MessageSquareHeart className="w-4 h-4 text-orange-600 shrink-0" />
-                <span>SolvaPact Madagascar — Suivez nos actualités</span>
+                <span>{t.footer.newsTitle}</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Antananarivo, Toamasina, Antsirabe, Mahajanga et diaspora : découvrez nos annonces sur les réseaux sociaux et partagez vos retours.
+                {t.footer.newsDesc}
               </p>
             </div>
 
@@ -1252,23 +1300,23 @@ export default function App() {
                 onClick={() => setActiveTab('decouverte')}
                 className="text-slate-600 hover:text-slate-900 underline transition-colors cursor-pointer"
               >
-                Découvrir le fonctionnement
+                {t.footer.discoverLink}
               </button>
               <span aria-hidden="true">·</span>
               <button
                 onClick={() => setActiveTab('aide')}
                 className="text-slate-600 hover:text-slate-900 underline transition-colors cursor-pointer"
               >
-                SolvaSolution IA &amp; Contact (solvapact.vercel.app@gmail.com)
+                {t.footer.helpLink}
               </button>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 text-slate-500 text-[11px]">
-              <span>Accord direct 100 % net</span>
+              <span>{t.footer.directDeal}</span>
               <span aria-hidden="true">·</span>
-              <span>MVola / Orange Money / BNI / BOA</span>
+              <span>{t.footer.paymentChannels}</span>
               <span aria-hidden="true">·</span>
-              <span>Publication à 29,99 € ({formatAriaryApprox(29.99)})</span>
+              <span>{t.footer.publicationPricePrefix} 29,99 € ({formatAriaryApprox(29.99)})</span>
             </div>
           </div>
         </div>

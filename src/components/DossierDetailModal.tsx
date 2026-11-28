@@ -284,20 +284,42 @@ export const DossierDetailModal: React.FC<DossierDetailModalProps> = ({
 
               {/* Project Precision Details */}
               {(dossier.counterpartSummary ||
+                dossier.projectDetails?.projectCity ||
+                dossier.projectDetails?.projectCountry ||
                 dossier.projectDetails?.projectStage ||
                 dossier.projectDetails?.legalStructure ||
+                dossier.projectDetails?.teamSize ||
+                dossier.projectDetails?.targetCustomers ||
+                dossier.projectDetails?.existingTraction ||
                 dossier.projectDetails?.useOfFunds ||
                 dossier.projectDetails?.timeline ||
                 dossier.projectDetails?.projectedRevenue ||
+                dossier.projectDetails?.repaymentOrExitPlan ||
                 (dossier.projectDetails?.ownContribution && dossier.projectDetails.ownContribution > 0)) && (
                 <div>
                   <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
                     Précisions détaillées du dossier &amp; Affectation des fonds
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-slate-50/70 border border-slate-200 text-xs">
+                    {(dossier.projectDetails?.projectCity ||
+                      dossier.projectDetails?.projectRegion ||
+                      dossier.projectDetails?.projectCountry) && (
+                      <div>
+                        <span className="text-slate-500 block">Lieu d&apos;implantation du projet :</span>
+                        <span className="font-semibold text-slate-900">
+                          {[
+                            dossier.projectDetails.projectCity,
+                            dossier.projectDetails.projectRegion,
+                            dossier.projectDetails.projectCountry,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
+                      </div>
+                    )}
                     {dossier.projectDetails?.projectStage && (
                       <div>
-                        <span className="text-slate-500 block">Stade d'avancement :</span>
+                        <span className="text-slate-500 block">Stade d&apos;avancement :</span>
                         <span className="font-semibold text-slate-900">
                           {dossier.projectDetails.projectStage}
                         </span>
@@ -308,6 +330,30 @@ export const DossierDetailModal: React.FC<DossierDetailModalProps> = ({
                         <span className="text-slate-500 block">Structure / Porteur :</span>
                         <span className="font-semibold text-slate-900">
                           {dossier.projectDetails.legalStructure}
+                        </span>
+                      </div>
+                    )}
+                    {dossier.projectDetails?.teamSize && (
+                      <div>
+                        <span className="text-slate-500 block">Équipe / Associés :</span>
+                        <span className="font-semibold text-slate-900">
+                          {dossier.projectDetails.teamSize}
+                        </span>
+                      </div>
+                    )}
+                    {dossier.projectDetails?.targetCustomers && (
+                      <div>
+                        <span className="text-slate-500 block">Clientèle / Marché visé :</span>
+                        <span className="font-semibold text-slate-900">
+                          {dossier.projectDetails.targetCustomers}
+                        </span>
+                      </div>
+                    )}
+                    {dossier.projectDetails?.existingTraction && (
+                      <div className="sm:col-span-2">
+                        <span className="text-slate-500 block">Traction / Activité déjà prouvée :</span>
+                        <span className="font-semibold text-slate-900">
+                          {dossier.projectDetails.existingTraction}
                         </span>
                       </div>
                     )}
@@ -349,6 +395,14 @@ export const DossierDetailModal: React.FC<DossierDetailModalProps> = ({
                         <span className="text-slate-500 block">Retombées / CA prévisionnel :</span>
                         <span className="font-semibold text-slate-900">
                           {dossier.projectDetails.projectedRevenue}
+                        </span>
+                      </div>
+                    )}
+                    {dossier.projectDetails?.repaymentOrExitPlan && (
+                      <div className="sm:col-span-2">
+                        <span className="text-slate-500 block">Plan concret de remboursement ou de sortie :</span>
+                        <span className="font-semibold text-emerald-800">
+                          {dossier.projectDetails.repaymentOrExitPlan}
                         </span>
                       </div>
                     )}
@@ -397,18 +451,43 @@ export const DossierDetailModal: React.FC<DossierDetailModalProps> = ({
                         </span>
                       </div>
                     </div>
+                    {dossier.applicant.nationality && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-500">Nationalité :</span>
+                        <span className="font-semibold text-slate-900">
+                          {dossier.applicant.nationality}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-500">Lieu de résidence :</span>
+                      <span className="font-semibold text-slate-900">
+                        {dossier.applicant.city}
+                        {dossier.applicant.country ? ` (${dossier.applicant.country})` : ''}
+                      </span>
+                    </div>
                     <div className="flex items-center justify-between">
                       <span className="text-slate-500">Activité / Profession :</span>
                       <span className="font-semibold text-slate-900">
                         {dossier.applicant.profession}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-500">Localisation :</span>
-                      <span className="font-semibold text-slate-900">
-                        {dossier.applicant.city}
-                      </span>
-                    </div>
+                    {typeof dossier.applicant.experienceYears === 'number' && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-500">Expérience :</span>
+                        <span className="font-semibold text-slate-900">
+                          {dossier.applicant.experienceYears} ans
+                        </span>
+                      </div>
+                    )}
+                    {dossier.applicant.legalStatusOrStructure && (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-slate-500 shrink-0">Structure :</span>
+                        <span className="font-semibold text-slate-900 text-right">
+                          {dossier.applicant.legalStatusOrStructure}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   <div className="space-y-2 text-xs">
@@ -448,7 +527,26 @@ export const DossierDetailModal: React.FC<DossierDetailModalProps> = ({
                         </span>
                       )}
                     </div>
+                    {dossier.projectDetails?.employmentTenure && (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-slate-500 shrink-0">Ancienneté :</span>
+                        <span className="font-semibold text-slate-900 text-right">
+                          {dossier.projectDetails.employmentTenure}
+                        </span>
+                      </div>
+                    )}
                   </div>
+
+                  {dossier.applicant.bioSummary && (
+                    <div className="sm:col-span-2 pt-3 border-t border-slate-200 text-xs">
+                      <span className="text-slate-500 block mb-0.5">
+                        Présentation / Parcours du porteur :
+                      </span>
+                      <p className="font-medium text-slate-800 leading-relaxed">
+                        {dossier.applicant.bioSummary}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
 

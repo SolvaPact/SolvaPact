@@ -16,6 +16,10 @@ import {
   FileText,
 } from 'lucide-react';
 import solvapactLogo from '../assets/images/solvapact_logo_1793983769514.jpg';
+import { LanguageSwitcher } from './LanguageSwitcher';
+import { useLanguage } from '../contexts/LanguageContext';
+import { COUNTRIES, MADAGASCAR_CITIES, NATIONALITIES } from '../utils/locations';
+import { MADAGASCAR_SECTION_BG, MadagascarBackdropEffect } from './MadagascarBackdropEffect';
 
 interface AccountEntryGateProps {
   onAuthSuccess: (user: User, isNewAccount: boolean) => void;
@@ -32,6 +36,7 @@ const PROFESSIONS = [
 ];
 
 export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({ onAuthSuccess }) => {
+  const { t } = useLanguage();
   const [mode, setMode] = useState<'register' | 'login'>('register');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -39,7 +44,11 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({ onAuthSucces
   const [phone, setPhone] = useState('');
   const [profession, setProfession] = useState('Entrepreneur / Dirigeant');
   const [customProfession, setCustomProfession] = useState('');
-  const [city, setCity] = useState('');
+  const [nationality, setNationality] = useState('Malagasy');
+  const [customNationality, setCustomNationality] = useState('');
+  const [country, setCountry] = useState('Madagascar');
+  const [customCountry, setCustomCountry] = useState('');
+  const [city, setCity] = useState('Antananarivo');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<'demandeur' | 'investisseur'>('demandeur');
   const [registrationStep, setRegistrationStep] = useState<'form' | 'terms'>('form');
@@ -61,6 +70,15 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({ onAuthSucces
         ? customProfession.trim()
         : profession;
 
+    const finalNationality =
+      nationality === 'Autre nationalité' && customNationality.trim()
+        ? customNationality.trim()
+        : nationality;
+    const finalCountry =
+      country === 'Autre pays' && customCountry.trim()
+        ? customCountry.trim()
+        : country;
+
     const existingLoyalty = storedAccounts[normalizedEmail];
     const newUser: User = {
       id: existingLoyalty?.id || `usr-${Date.now()}`,
@@ -70,6 +88,8 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({ onAuthSucces
       email: normalizedEmail,
       phone: phone.trim(),
       profession: finalProfession,
+      nationality: finalNationality,
+      country: finalCountry,
       role,
       city: city.trim(),
       createdAt: existingLoyalty?.createdAt || new Date().toLocaleDateString('fr-FR'),
@@ -147,9 +167,10 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({ onAuthSucces
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-emerald-500 selection:text-slate-950">
+    <div className={`relative overflow-hidden min-h-screen ${MADAGASCAR_SECTION_BG.auth} text-slate-100 flex flex-col justify-between selection:bg-emerald-500 selection:text-slate-950`}>
+      <MadagascarBackdropEffect variant="auth" />
       {/* Header */}
-      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md px-4 sm:px-8 py-4 flex items-center justify-between">
+      <header className="relative z-10 border-b border-slate-800/80 bg-slate-900/75 backdrop-blur-md px-4 sm:px-8 py-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <img
             src={solvapactLogo}
@@ -161,31 +182,34 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({ onAuthSucces
               SolvaPact
             </span>
             <span className="text-[10px] text-slate-400">
-              Investissement Direct · Projets · Accords Privés
+              {t.authGate.headerSub}
             </span>
           </div>
         </div>
 
-        <span className="text-xs font-medium text-emerald-400 flex items-center gap-1.5">
-          <ShieldCheck className="w-4 h-4" />
-          <span className="hidden sm:inline">Inscription gratuite · Accès immédiat</span>
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="text-xs font-medium text-emerald-400 flex items-center gap-1.5">
+            <ShieldCheck className="w-4 h-4" />
+            <span className="hidden sm:inline">{t.authGate.freeAccessBadge}</span>
+          </span>
+          <LanguageSwitcher dark />
+        </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 w-full">
+      <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left: Platform Presentation */}
           <div className="lg:col-span-6 space-y-6">
             <div className="space-y-3">
               <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                Plateforme P2P Sans Intermédiaire Bancaire
+                {t.authGate.eyebrow}
               </p>
               <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight">
-                Créez votre compte gratuit pour accéder à SolvaPact
+                {t.authGate.headline}
               </h1>
               <p className="text-sm text-slate-300 leading-relaxed">
-                SolvaPact met en relation des particuliers, entrepreneurs et investisseurs pour financer un projet ou structurer un apport en direct sous seing privé. L'inscription est gratuite : vous ne payez que lorsque vous décidez de publier un dossier.
+                {t.authGate.intro}
               </p>
             </div>
 
@@ -252,7 +276,7 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({ onAuthSucces
                       : 'border-transparent text-slate-500 hover:text-slate-800'
                   }`}
                 >
-                  Créer mon compte (Gratuit)
+                  {t.authGate.registerTab}
                 </button>
                 <button
                   type="button"
@@ -267,7 +291,7 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({ onAuthSucces
                       : 'border-transparent text-slate-500 hover:text-slate-800'
                   }`}
                 >
-                  Déjà inscrit ? Se connecter
+                  {t.authGate.loginTab}
                 </button>
               </div>
 
@@ -407,6 +431,60 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({ onAuthSucces
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          Nationalité *
+                        </label>
+                        <select
+                          value={nationality}
+                          onChange={(e) => setNationality(e.target.value)}
+                          className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                        >
+                          {NATIONALITIES.map((nat) => (
+                            <option key={nat} value={nat}>
+                              {nat}
+                            </option>
+                          ))}
+                        </select>
+                        {nationality === 'Autre nationalité' && (
+                          <input
+                            type="text"
+                            placeholder="Précisez votre nationalité"
+                            value={customNationality}
+                            onChange={(e) => setCustomNationality(e.target.value)}
+                            className="w-full mt-1.5 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                          />
+                        )}
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          Pays de résidence *
+                        </label>
+                        <select
+                          value={country}
+                          onChange={(e) => setCountry(e.target.value)}
+                          className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                        >
+                          {COUNTRIES.map((c) => (
+                            <option key={c} value={c}>
+                              {c}
+                            </option>
+                          ))}
+                        </select>
+                        {country === 'Autre pays' && (
+                          <input
+                            type="text"
+                            placeholder="Précisez votre pays"
+                            value={customCountry}
+                            onChange={(e) => setCustomCountry(e.target.value)}
+                            className="w-full mt-1.5 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                          />
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
                           Téléphone *
                         </label>
                         <div className="relative">
@@ -414,7 +492,7 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({ onAuthSucces
                           <input
                             type="tel"
                             required
-                            placeholder="06 12 34 56 78"
+                            placeholder="+261 34 12 345 67"
                             value={phone}
                             onChange={(e) => setPhone(e.target.value)}
                             className="w-full pl-8 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
@@ -424,18 +502,24 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({ onAuthSucces
 
                       <div>
                         <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Ville *
+                          Ville de résidence *
                         </label>
                         <div className="relative">
                           <MapPin className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                           <input
                             type="text"
                             required
-                            placeholder="Paris, Lyon, Bordeaux..."
+                            list="gate-cities-list"
+                            placeholder="Antananarivo, Paris, Lyon..."
                             value={city}
                             onChange={(e) => setCity(e.target.value)}
                             className="w-full pl-8 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
                           />
+                          <datalist id="gate-cities-list">
+                            {MADAGASCAR_CITIES.map((c) => (
+                              <option key={c} value={c} />
+                            ))}
+                          </datalist>
                         </div>
                       </div>
                     </div>
@@ -574,7 +658,7 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({ onAuthSucces
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-800 bg-slate-900/40 py-5 text-xs text-slate-500 px-4">
+      <footer className="relative z-10 border-t border-slate-800/80 bg-slate-900/50 backdrop-blur-sm py-5 text-xs text-slate-400 px-4">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px]">
           <p>© {new Date().getFullYear()} SolvaPact · Actes sous seing privé conformes aux articles 1892 & 2044 du Code Civil.</p>
           <p>Contact : solvapact.vercel.app@gmail.com</p>

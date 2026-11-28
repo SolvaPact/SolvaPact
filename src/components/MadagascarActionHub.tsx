@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Smartphone,
 } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface MadagascarActionHubProps {
   onOpenCreateDossier: () => void;
@@ -27,6 +28,7 @@ export const MadagascarActionHub: React.FC<MadagascarActionHubProps> = ({
   onOpenHelp,
   onOpenDepositWithAmount,
 }) => {
+  const { t } = useLanguage();
   const [euroInput, setEuroInput] = useState<string>('2000');
   const [ariaryInput, setAriaryInput] = useState<string>(String(2000 * EUR_TO_MGA_RATE));
 
@@ -72,16 +74,16 @@ export const MadagascarActionHub: React.FC<MadagascarActionHubProps> = ({
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Left: Practical Madagascar Workflow & Direct Payment Channels */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-xs flex flex-col justify-between space-y-6">
+        <div className="lg:col-span-7 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-xl flex flex-col justify-between space-y-6">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-orange-600 block mb-1">
-              Boîte à outils SolvaPact Madagascar
+              {t.hub.eyebrow}
             </span>
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-              Passez de l’idée à l’accord direct en toute clarté
+              {t.hub.title}
             </h2>
             <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-              Tout est pensé pour les échanges entre porteurs de projets à Madagascar et investisseurs locaux ou de la diaspora.
+              {t.hub.subtitle}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
@@ -89,9 +91,9 @@ export const MadagascarActionHub: React.FC<MadagascarActionHubProps> = ({
                 <div className="w-8 h-8 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center">
                   <FileCheck2 className="w-4 h-4" />
                 </div>
-                <p className="text-xs font-bold text-slate-900">1. Préparation</p>
+                <p className="text-xs font-bold text-slate-900">{t.hub.step1Title}</p>
                 <p className="text-[11px] text-slate-600 leading-relaxed">
-                  Création de dossier gratuite par vous-même ou grâce à l&apos;aide de SolvaSolution IA.
+                  {t.hub.step1Desc}
                 </p>
               </div>
 
@@ -99,9 +101,9 @@ export const MadagascarActionHub: React.FC<MadagascarActionHubProps> = ({
                 <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
-                <p className="text-xs font-bold text-slate-900">2. Accord/Relation</p>
+                <p className="text-xs font-bold text-slate-900">{t.hub.step2Title}</p>
                 <p className="text-[11px] text-slate-600 leading-relaxed">
-                  Négociation faite sur le site grâce à votre dossier et vos coordonnées.
+                  {t.hub.step2Desc}
                 </p>
               </div>
 
@@ -109,9 +111,9 @@ export const MadagascarActionHub: React.FC<MadagascarActionHubProps> = ({
                 <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
                   <Smartphone className="w-4 h-4" />
                 </div>
-                <p className="text-xs font-bold text-slate-900">3. Finalisation</p>
+                <p className="text-xs font-bold text-slate-900">{t.hub.step3Title}</p>
                 <p className="text-[11px] text-slate-600 leading-relaxed">
-                  Tout ce qui est question de règlement n&apos;est pas géré par le site, mais peut être négocié dessus.
+                  {t.hub.step3Desc}
                 </p>
               </div>
             </div>
@@ -127,8 +129,8 @@ export const MadagascarActionHub: React.FC<MadagascarActionHubProps> = ({
                     <FilePlus2 className="w-4 h-4 text-white" />
                   </div>
                   <div>
-                    <p className="text-xs font-extrabold">Créer mon dossier</p>
-                    <p className="text-[11px] text-orange-100">Préparation 100 % gratuite</p>
+                    <p className="text-xs font-extrabold">{t.hub.createDossierTitle}</p>
+                    <p className="text-[11px] text-orange-100">{t.hub.createDossierSub}</p>
                   </div>
                 </div>
                 <ArrowRight className="w-4 h-4 shrink-0" />
@@ -144,8 +146,8 @@ export const MadagascarActionHub: React.FC<MadagascarActionHubProps> = ({
                     <Send className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="text-xs font-extrabold text-emerald-950">Prendre contact</p>
-                    <p className="text-[11px] text-emerald-800">Investisseurs &amp; entrepreneurs</p>
+                    <p className="text-xs font-extrabold text-emerald-950">{t.hub.connectTitle}</p>
+                    <p className="text-[11px] text-emerald-800">{t.hub.connectSub}</p>
                   </div>
                 </div>
                 <ArrowRight className="w-4 h-4 text-emerald-700 shrink-0" />
@@ -160,7 +162,7 @@ export const MadagascarActionHub: React.FC<MadagascarActionHubProps> = ({
               className="px-4 py-2.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Calculator className="w-3.5 h-3.5 text-orange-400" />
-              <span>Ouvrir le simulateur</span>
+              <span>{t.hub.openSimulator}</span>
             </button>
 
             <button
@@ -169,21 +171,21 @@ export const MadagascarActionHub: React.FC<MadagascarActionHubProps> = ({
               className="px-4 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <HelpCircle className="w-3.5 h-3.5 text-slate-600" />
-              <span>Poser une question à SolvaSolution</span>
+              <span>{t.hub.askSolva}</span>
             </button>
           </div>
         </div>
 
         {/* Right: Quick Euro <-> Ariary (MGA) Express Converter */}
-        <div className="lg:col-span-5 bg-gradient-to-br from-orange-50/70 via-white to-amber-50/50 rounded-2xl border border-orange-200/80 p-6 sm:p-7 shadow-xs flex flex-col justify-between space-y-5">
+        <div className="lg:col-span-5 bg-gradient-to-br from-orange-50/95 via-white/95 to-amber-50/95 backdrop-blur-md rounded-2xl border border-orange-200/80 p-6 sm:p-7 shadow-xl flex flex-col justify-between space-y-5">
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-orange-700 block">
-                  Convertisseur Express Madagascar
+                  {t.hub.converterEyebrow}
                 </span>
                 <h3 className="text-lg font-extrabold text-slate-900">
-                  Euro (€) ↔ Ariary (Ar)
+                  {t.hub.converterTitle}
                 </h3>
               </div>
               <div className="w-9 h-9 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center shrink-0">
@@ -197,7 +199,7 @@ export const MadagascarActionHub: React.FC<MadagascarActionHubProps> = ({
                   htmlFor="hub-euro-input"
                   className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1"
                 >
-                  Montant en Euros (€)
+                  {t.hub.euroLabel}
                 </label>
                 <div className="relative">
                   <input
@@ -221,7 +223,7 @@ export const MadagascarActionHub: React.FC<MadagascarActionHubProps> = ({
                   htmlFor="hub-ariary-input"
                   className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1"
                 >
-                  Équivalent indicatif en Ariary (Ar)
+                  {t.hub.ariaryLabel}
                 </label>
                 <div className="relative">
                   <input
@@ -257,7 +259,7 @@ export const MadagascarActionHub: React.FC<MadagascarActionHubProps> = ({
 
           <div className="pt-3 border-t border-orange-200/60 space-y-3">
             <div className="flex items-center justify-between text-[11px] text-slate-600">
-              <span>Taux indicatif : 1 € ≈ {new Intl.NumberFormat('fr-FR').format(EUR_TO_MGA_RATE)} Ar</span>
+              <span>{t.hub.indicativeRate} {new Intl.NumberFormat('fr-FR').format(EUR_TO_MGA_RATE)} Ar</span>
               <span className="font-bold text-orange-800 tabular-nums">{formattedAriary} Ar</span>
             </div>
 
@@ -267,7 +269,7 @@ export const MadagascarActionHub: React.FC<MadagascarActionHubProps> = ({
               className="w-full py-2.5 px-4 text-xs font-bold text-white bg-orange-600 hover:bg-orange-500 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer"
             >
               <span>
-                Déposer un dossier de {formatEuro(parsedEuro >= 500 ? Math.round(parsedEuro) : 2000)}
+                {t.hub.depositAmountPrefix} {formatEuro(parsedEuro >= 500 ? Math.round(parsedEuro) : 2000)}
               </span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>

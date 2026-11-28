@@ -17,6 +17,7 @@ import {
 } from '../utils/finance';
 import { InvestorProfileSettingsModal } from './InvestorProfileSettingsModal';
 import { LoyaltyVerifiedBadge } from './LoyaltyVerifiedBadge';
+import { useLanguage } from '../contexts/LanguageContext';
 import {
   Search,
   MapPin,
@@ -38,6 +39,8 @@ import {
   ExternalLink,
   SlidersHorizontal,
   Trash2,
+  Globe,
+  Briefcase,
 } from 'lucide-react';
 
 interface InvestorContactViewProps {
@@ -93,6 +96,7 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
   onOpenDeposit,
   onInvestorRemoved,
 }) => {
+  const { t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [cityFilter, setCityFilter] = useState('all');
   const [inboxFilter, setInboxFilter] = useState<'all' | 'envoye' | 'interesse' | 'archive'>('all');
@@ -123,7 +127,12 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
       return (
         inv.displayName.toLowerCase().includes(q) ||
         inv.city.toLowerCase().includes(q) ||
+        (inv.country || '').toLowerCase().includes(q) ||
+        (inv.nationality || '').toLowerCase().includes(q) ||
+        (inv.investorType || '').toLowerCase().includes(q) ||
         (inv.investmentFocus || '').toLowerCase().includes(q) ||
+        (inv.preferredZones || '').toLowerCase().includes(q) ||
+        (inv.preferredStructures || '').toLowerCase().includes(q) ||
         (inv.profession || '').toLowerCase().includes(q) ||
         (inv.bio || '').toLowerCase().includes(q)
       );
@@ -197,7 +206,7 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Top Banner Madagascar */}
-      <section className="rounded-3xl overflow-hidden bg-slate-950 text-white border border-orange-500/20 shadow-lg">
+      <section className="rounded-3xl overflow-hidden bg-slate-950/65 backdrop-blur-md text-white border border-orange-500/20 shadow-xl">
         <div className="h-1.5 w-full flex">
           <span className="w-1/3 bg-white" />
           <span className="w-1/3 bg-[#FC3D32]" />
@@ -207,13 +216,13 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-400">
               <HeartHandshake className="w-4 h-4 text-emerald-400" />
-              <span>Prendre contact · Annuaire direct des investisseurs</span>
+              <span>{t.connectView.eyebrow}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Envoyez directement votre dossier aux investisseurs inscrits
+              {t.connectView.title}
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Retrouvez ici la liste des investisseurs qui ont coché le statut <strong>Investisseur</strong>, signé la <strong>lettre de consentement</strong> et confirmé être <strong>OK pour recevoir des dossiers venant de demandeurs</strong>. Choisissez votre investisseur, transmettez-lui votre dossier en 1 clic ou écrivez-lui directement — en <strong>accord direct entre vous</strong>, sans intermédiaire bancaire.
+              {t.connectView.subtitle}
             </p>
           </div>
 
@@ -227,8 +236,8 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
                 <SlidersHorizontal className="w-4 h-4" />
                 <span>
                   {currentUser.investorDirectoryConsent
-                    ? 'Ma fiche Investisseur (Visible)'
-                    : 'Devenir investisseur visible / Consentement'}
+                    ? t.connectView.myCardVisible
+                    : t.connectView.becomeVisible}
                 </span>
               </button>
             ) : (
@@ -238,7 +247,7 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
                 className="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold flex items-center gap-2 transition-colors shadow-xs cursor-pointer"
               >
                 <UserCheck className="w-4 h-4" />
-                <span>Se connecter (Demandeur ou Investisseur)</span>
+                <span>{t.connectView.signInBtn}</span>
               </button>
             )}
           </div>
@@ -247,15 +256,15 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
 
       {/* Logged-out Gate */}
       {!currentUser ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 text-center max-w-2xl mx-auto shadow-xs space-y-4">
+        <div className="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-8 sm:p-12 text-center max-w-2xl mx-auto shadow-xl space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center mx-auto">
             <ShieldCheck className="w-6 h-6" />
           </div>
           <h2 className="text-lg font-extrabold text-slate-900">
-            Connectez-vous pour consulter les coordonnées et envoyer votre dossier
+            {t.connectView.gateTitle}
           </h2>
           <p className="text-xs text-slate-600 leading-relaxed">
-            Pour protéger l&apos;e-mail et le téléphone de nos investisseurs contre le spam, l&apos;annuaire est réservé aux membres connectés gratuitement. Lors de la connexion, cochez simplement <strong>Demandeur</strong> ou <strong>Investisseur</strong> (avec option de refuser ou d&apos;accepter la lettre de consentement).
+            {t.connectView.gateDesc}
           </p>
           <button
             type="button"
@@ -263,7 +272,7 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
             className="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-2 shadow-sm cursor-pointer"
           >
             <UserCheck className="w-4 h-4 text-orange-400" />
-            <span>Connexion gratuite avec Google</span>
+            <span>{t.connectView.gateBtn}</span>
           </button>
         </div>
       ) : (
@@ -283,23 +292,23 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
 
           {/* Investor Incoming Dossiers Inbox */}
           {(currentUser.role === 'investisseur' || incomingSubmissions.length > 0) && (
-            <section className="bg-white rounded-2xl border border-emerald-200 p-6 shadow-xs space-y-4">
+            <section className="bg-white/95 backdrop-blur-md rounded-2xl border border-emerald-200 p-6 shadow-xl space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2">
                   <Inbox className="w-5 h-5 text-emerald-700" />
                   <div>
                     <h2 className="text-base font-extrabold text-slate-900">
-                      Dossiers reçus directement ({incomingSubmissions.length})
+                      {t.connectView.inboxTitle} ({incomingSubmissions.length})
                     </h2>
                     <p className="text-[11px] text-slate-500">
-                      Les demandeurs qui vous ont ciblé depuis l&apos;onglet Prendre contact apparaissent ici en temps réel.
+                      {t.connectView.inboxSubtitle}
                     </p>
                   </div>
                 </div>
                 {currentUser.investorDirectoryConsent ? (
                   <span className="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg inline-flex items-center gap-1.5 self-start">
                     <FileSignature className="w-3.5 h-3.5" />
-                    OK pour recevoir des dossiers · Consentement accepté
+                    {t.connectView.consentActive}
                   </span>
                 ) : (
                   <button
@@ -307,7 +316,7 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
                     onClick={() => setIsSettingsOpen(true)}
                     className="text-[11px] font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200 px-3 py-1 rounded-lg self-start cursor-pointer"
                   >
-                    Apparaître dans la liste ? Signer le consentement
+                    {t.connectView.signConsentBtn}
                   </button>
                 )}
               </div>
@@ -381,8 +390,12 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
                             <span className="text-xs font-extrabold text-slate-900 block">
                               {sub.dossierTitle}
                             </span>
-                            <span className="text-[11px] text-slate-500">
-                              De <strong>{sub.senderName}</strong> · {sub.senderCity}
+                            <span className="text-[11px] text-slate-500 block">
+                              De <strong>{sub.senderName}</strong>
+                              {sub.senderNationality ? ` (${sub.senderNationality})` : ''} ·{' '}
+                              {sub.senderCity}
+                              {sub.senderCountry ? `, ${sub.senderCountry}` : ''}
+                              {sub.senderProfession ? ` · ${sub.senderProfession}` : ''}
                               {sub.createdAt ? ` · le ${sub.createdAt}` : ''}
                             </span>
                           </div>
@@ -393,7 +406,7 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3 text-xs bg-white p-2.5 rounded-lg border border-slate-200">
+                        <div className="flex flex-wrap items-center gap-2.5 text-xs bg-white p-2.5 rounded-lg border border-slate-200">
                           <span className="font-bold text-slate-900 tabular-nums">
                             {formatEuro(sub.amountRequested)}{' '}
                             <span className="text-[10px] font-normal text-slate-400">
@@ -404,11 +417,51 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
                           <span className="text-slate-600">{sub.termMonths} mois</span>
                           <span className="text-slate-300">|</span>
                           <span className="text-slate-600">{sub.category}</span>
+                          {(sub.projectCity || sub.projectCountry) && (
+                            <>
+                              <span className="text-slate-300">|</span>
+                              <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                                <MapPin className="w-3 h-3 shrink-0" />
+                                <span>
+                                  Projet : {[sub.projectCity, sub.projectCountry].filter(Boolean).join(', ')}
+                                </span>
+                              </span>
+                            </>
+                          )}
+                          {sub.projectStage && (
+                            <>
+                              <span className="text-slate-300">|</span>
+                              <span className="text-slate-600 font-medium">{sub.projectStage}</span>
+                            </>
+                          )}
                         </div>
 
                         <p className="text-xs text-slate-700 leading-relaxed">
                           {sub.dossierSummary}
                         </p>
+
+                        {(sub.useOfFunds || sub.guaranteeSummary || sub.senderBio) && (
+                          <div className="p-2.5 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-600 space-y-1">
+                            {sub.useOfFunds && (
+                              <p>
+                                <strong className="text-slate-800">Utilisation des fonds :</strong>{' '}
+                                {sub.useOfFunds}
+                              </p>
+                            )}
+                            {sub.guaranteeSummary && (
+                              <p>
+                                <strong className="text-slate-800">Garantie / contrepartie :</strong>{' '}
+                                {sub.guaranteeSummary}
+                              </p>
+                            )}
+                            {sub.senderBio && (
+                              <p>
+                                <strong className="text-slate-800">Parcours porteur :</strong>{' '}
+                                {sub.senderBio}
+                              </p>
+                            )}
+                          </div>
+                        )}
 
                         <div className="p-2.5 rounded-lg bg-orange-50/70 border border-orange-100 text-xs text-slate-700 italic">
                           &laquo; {sub.personalMessage} &raquo;
@@ -526,12 +579,12 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
 
           {/* Investor Directory Filter + Cards */}
           <section className="space-y-4">
-            <div className="bg-white rounded-xl border border-slate-200 p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div className="bg-white/95 backdrop-blur-md rounded-xl border border-slate-200 p-3.5 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
               <div className="relative w-full sm:w-80">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="Rechercher par nom, secteur (agriculture, commerce...), ville..."
+                  placeholder={t.connectView.searchPlaceholder}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-orange-500"
@@ -541,15 +594,16 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
               <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
                 <span className="text-slate-500 font-medium">
                   <strong className="text-slate-900">{filteredInvestors.length}</strong>{' '}
-                  investisseur{filteredInvestors.length > 1 ? 's' : ''} visible
-                  {filteredInvestors.length > 1 ? 's' : ''}
+                  {filteredInvestors.length > 1
+                    ? t.connectView.visibleCountPlural
+                    : t.connectView.visibleCountSingular}
                 </span>
                 <select
                   value={cityFilter}
                   onChange={(e) => setCityFilter(e.target.value)}
                   className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-orange-500 cursor-pointer"
                 >
-                  <option value="all">Toutes les villes</option>
+                  <option value="all">{t.connectView.allCities}</option>
                   {uniqueCities.map((c) => (
                     <option key={c} value={c}>
                       {c}
@@ -568,7 +622,7 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
                   return (
                     <div
                       key={inv.uid}
-                      className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between gap-4 hover:border-orange-300 transition-colors"
+                      className="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-5 shadow-lg flex flex-col justify-between gap-4 hover:border-orange-300 transition-colors"
                     >
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-2">
@@ -578,20 +632,42 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
                               <LoyaltyVerifiedBadge tier={inv.loyaltyTier || 'none'} size="xs" />
                               {isMe && (
                                 <span className="text-[10px] font-semibold text-slate-500">
-                                  (Vous)
+                                  {t.connectView.youTag}
                                 </span>
                               )}
                             </h3>
-                            <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                            <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5 flex-wrap">
                               <MapPin className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-                              <span>{inv.city}</span>
-                              {inv.profession && (
+                              <span>
+                                {inv.city}
+                                {inv.country ? `, ${inv.country}` : ''}
+                              </span>
+                              {inv.nationality && (
                                 <>
                                   <span>·</span>
-                                  <span className="truncate">{inv.profession}</span>
+                                  <span className="inline-flex items-center gap-1 text-slate-700 font-medium">
+                                    <Globe className="w-3 h-3 text-slate-400" />
+                                    {inv.nationality}
+                                  </span>
                                 </>
                               )}
                             </p>
+                            {(inv.profession || inv.investorType || typeof inv.experienceYears === 'number') && (
+                              <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5 flex-wrap">
+                                <Briefcase className="w-3 h-3 text-slate-400 shrink-0" />
+                                <span>
+                                  {[
+                                    inv.investorType,
+                                    inv.profession,
+                                    typeof inv.experienceYears === 'number' && inv.experienceYears > 0
+                                      ? `${inv.experienceYears} ans d'exp.`
+                                      : '',
+                                  ]
+                                    .filter(Boolean)
+                                    .join(' · ')}
+                                </span>
+                              </p>
+                            )}
                           </div>
 
                           <span
@@ -623,6 +699,22 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
                                 Enveloppe indicative
                               </span>
                               <span className="font-bold text-emerald-700">{inv.ticketRange}</span>
+                            </div>
+                          )}
+                          {inv.preferredZones && (
+                            <div className="pt-1 border-t border-slate-200/70">
+                              <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold block">
+                                Zones géographiques ciblées
+                              </span>
+                              <span className="font-medium text-slate-700">{inv.preferredZones}</span>
+                            </div>
+                          )}
+                          {inv.preferredStructures && (
+                            <div className="pt-1 border-t border-slate-200/70">
+                              <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold block">
+                                Formats d&apos;accord préférés
+                              </span>
+                              <span className="font-medium text-slate-700">{inv.preferredStructures}</span>
                             </div>
                           )}
                         </div>
@@ -718,7 +810,7 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
                 })}
               </div>
             ) : (
-              <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center max-w-xl mx-auto space-y-3">
+              <div className="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-10 text-center max-w-xl mx-auto shadow-xl space-y-3">
                 <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
                   <Users className="w-6 h-6" />
                 </div>
@@ -756,7 +848,7 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
 
           {/* Sent Submissions Tracker */}
           {sentSubmissions.length > 0 && (
-            <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+            <section className="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-6 shadow-xl space-y-4">
               <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
                 <Send className="w-4 h-4 text-orange-600" />
                 <h2 className="text-base font-extrabold text-slate-900">
@@ -825,7 +917,7 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
 
           {/* Admin View: All other direct submissions on platform */}
           {adminExtraSubmissions.length > 0 && (
-            <section className="bg-white rounded-2xl border border-orange-200 p-6 shadow-xs space-y-4">
+            <section className="bg-white/95 backdrop-blur-md rounded-2xl border border-orange-200 p-6 shadow-xl space-y-4">
               <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
                 <ShieldCheck className="w-4 h-4 text-orange-600" />
                 <h2 className="text-base font-extrabold text-slate-900">
