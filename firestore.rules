@@ -172,7 +172,7 @@ service cloud.firestore {
         && isValidOptionalString(data, 'projectCountry', 80)
         && isValidOptionalString(data, 'projectCity', 80)
         && isValidOptionalString(data, 'projectStage', 80)
-        && data.amountRequested is number && data.amountRequested >= 500 && data.amountRequested <= 1000000
+        && data.amountRequested is number && data.amountRequested >= 500
         && data.termMonths is number && data.termMonths >= 6 && data.termMonths <= 120
         && (!('investmentReturnMode' in data) || data.investmentReturnMode in ['remboursement', 'parts_sociales', 'redevance_ca', 'hybride'])
         && isValidOptionalNumber(data, 'equityPercentage', 0, 100)
@@ -207,8 +207,8 @@ service cloud.firestore {
         && data.title is string && data.title.size() >= 3 && data.title.size() <= 180
         && data.type in ['dette', 'investissement', 'autre']
         && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
-        && data.amountRequested is number && data.amountRequested >= 500 && data.amountRequested <= 1000000
-        && data.maxMonthlyPayment is number && data.maxMonthlyPayment >= 0 && data.maxMonthlyPayment <= 200000
+        && data.amountRequested is number && data.amountRequested >= 500
+        && data.maxMonthlyPayment is number && data.maxMonthlyPayment >= 0
         && data.termMonths is number && data.termMonths >= 6 && data.termMonths <= 120
         && data.description is string && data.description.size() >= 3 && data.description.size() <= 600
         && data.contextStory is string && data.contextStory.size() >= 3 && data.contextStory.size() <= 4000
@@ -223,7 +223,7 @@ service cloud.firestore {
         && data.urgency in ['normale', 'prioritaire', 'urgente']
         && data.createdAt is timestamp
         && data.updatedAt is timestamp
-        && isValidOptionalNumber(data, 'originalDebtAmount', 0, 5000000)
+        && (!('originalDebtAmount' in data) || (data.originalDebtAmount is number && data.originalDebtAmount >= 0))
         && isValidOptionalNumber(data, 'targetInterestRate', 0, 30)
         && isValidOptionalNumber(data, 'targetDiscount', 0, 90)
         && (!('investmentReturnMode' in data) || data.investmentReturnMode in ['remboursement', 'parts_sociales', 'redevance_ca', 'hybride'])
@@ -285,7 +285,7 @@ service cloud.firestore {
         && data.updatedAt is timestamp
         && isValidOptionalString(data, 'sharedCreatorEmail', 160)
         && isValidOptionalString(data, 'sharedCreatorPhone', 32)
-        && isValidOptionalNumber(data, 'proposedAmount', 0, 5000000)
+        && (!('proposedAmount' in data) || (data.proposedAmount is number && data.proposedAmount >= 0))
         && isValidOptionalNumber(data, 'proposedTermMonths', 1, 120)
         && isValidOptionalString(data, 'proposedRateOrEquity', 120);
     }
@@ -316,7 +316,7 @@ service cloud.firestore {
         && data.createdAt is timestamp
         && isValidOptionalString(data, 'dossierId', 128)
         && isValidOptionalString(data, 'dossierTitle', 180)
-        && isValidOptionalNumber(data, 'amount', 0, 1000000)
+        && (!('amount' in data) || (data.amount is number && data.amount >= 0))
         && isValidOptionalNumber(data, 'rating', 1, 5)
         && isValidOptionalString(data, 'comment', 1000)
         && isValidOptionalString(data, 'userName', 120)

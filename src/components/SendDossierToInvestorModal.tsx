@@ -221,8 +221,8 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
         setError('Veuillez indiquer un titre de projet clair (minimum 3 caractères).');
         return;
       }
-      if (finalAmount < 500 || finalAmount > 1000000) {
-        setError('Le montant demandé doit être compris entre 500 € et 1 000 000 €.');
+      if (!Number.isFinite(finalAmount) || finalAmount < 500) {
+        setError('Le montant demandé doit être d’au moins 500 € (sans plafond maximum).');
         return;
       }
       if (finalTerm < 6 || finalTerm > 120) {
@@ -529,7 +529,6 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
                     <input
                       type="number"
                       min={500}
-                      max={1000000}
                       step={100}
                       required
                       value={amountRequested}

@@ -1083,20 +1083,20 @@ async function startServer() {
       };
 
       const extractAmountFromPrompt = (text: string, fallback: number) => {
-        const kMatch = text.match(/\b(\d{1,3})\s*k\b/i);
+        const kMatch = text.match(/\b(\d+)\s*k\b/i);
         if (kMatch) {
           const val = Number(kMatch[1]) * 1000;
-          if (val >= 500 && val <= 1000000) return val;
+          if (Number.isFinite(val) && val >= 500) return val;
         }
-        const euroMatch = text.match(/(\d[\d\s\u00a0.]{1,9})\s*(?:€|euros?)/i);
+        const euroMatch = text.match(/(\d[\d\s\u00a0.]{1,18})\s*(?:€|euros?)/i);
         if (euroMatch) {
           const digits = Number(euroMatch[1].replace(/[^\d]/g, ''));
-          if (digits >= 500 && digits <= 1000000) return digits;
+          if (Number.isFinite(digits) && digits >= 500) return digits;
         }
-        const numMatch = text.match(/\b(\d{4,7})\b/);
+        const numMatch = text.match(/\b(\d{4,15})\b/);
         if (numMatch) {
           const digits = Number(numMatch[1]);
-          if (digits >= 500 && digits <= 1000000) return digits;
+          if (Number.isFinite(digits) && digits >= 500) return digits;
         }
         return fallback >= 500 ? fallback : 10000;
       };
@@ -1352,7 +1352,7 @@ ${stepFormat}`;
         const fallbackAmount = extractAmountFromPrompt(userPrompt, Number(ctx.amountRequested) || 10000);
         const parsedAmountNum = Number(rawAmount.replace(/[^\d]/g, ''));
         const finalAmount =
-          parsedAmountNum >= 500 && parsedAmountNum <= 1000000 ? parsedAmountNum : fallbackAmount;
+          Number.isFinite(parsedAmountNum) && parsedAmountNum >= 500 ? parsedAmountNum : fallbackAmount;
 
         const parsedDurationNum = Number(rawDuration.replace(/[^\d]/g, ''));
         const defaultTerm = finalAmount >= 25000 ? 60 : finalAmount >= 12000 ? 48 : 36;

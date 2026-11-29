@@ -89,6 +89,7 @@ export interface Translations {
     ariaryLabel: string;
     indicativeRate: string;
     depositAmountPrefix: string;
+    applyToSimulator: string;
   };
   card: {
     typeInvest: string;
@@ -344,14 +345,15 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       createDossierSub: 'Préparation 100 % gratuite',
       connectTitle: 'Prendre contact',
       connectSub: 'Investisseurs & entrepreneurs',
-      openSimulator: 'Ouvrir le simulateur',
+      openSimulator: 'Ouvrir le simulateur & convertisseur € ↔ Ar',
       askSolva: 'Poser une question à SolvaSolution',
       converterEyebrow: 'Convertisseur Express Madagascar',
-      converterTitle: 'Euro (€) ↔ Ariary (Ar)',
+      converterTitle: 'Euro (€) ↔ Ariary (Ar) · Sans plafond',
       euroLabel: 'Montant en Euros (€)',
       ariaryLabel: 'Équivalent indicatif en Ariary (Ar)',
       indicativeRate: 'Taux indicatif : 1 € ≈',
       depositAmountPrefix: 'Déposer un dossier de',
+      applyToSimulator: 'Appliquer au simulateur',
     },
     card: {
       typeInvest: 'Investissement',
@@ -620,14 +622,15 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       createDossierSub: '100% free preparation',
       connectTitle: 'Connect',
       connectSub: 'Investors & entrepreneurs',
-      openSimulator: 'Open simulator',
+      openSimulator: 'Open simulator & € ↔ Ar converter',
       askSolva: 'Ask SolvaSolution AI',
       converterEyebrow: 'Madagascar Express Converter',
-      converterTitle: 'Euro (€) ↔ Ariary (Ar)',
+      converterTitle: 'Euro (€) ↔ Ariary (Ar) · No ceiling',
       euroLabel: 'Amount in Euros (€)',
       ariaryLabel: 'Indicative equivalent in Ariary (Ar)',
       indicativeRate: 'Indicative rate: €1 ≈',
       depositAmountPrefix: 'Submit a dossier for',
+      applyToSimulator: 'Apply to simulator',
     },
     card: {
       typeInvest: 'Investment',
@@ -898,14 +901,15 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       createDossierSub: 'Fanomanana maimaim-poana 100 %',
       connectTitle: 'Mifandraisa',
       connectSub: 'Mpampiasa vola & mpandraharaha',
-      openSimulator: 'Hanokatra ny mpikajy',
+      openSimulator: 'Hanokatra ny mpikajy sy mpanova € ↔ Ar',
       askSolva: 'Hanontany an’i SolvaSolution IA',
       converterEyebrow: 'Fikajiana haingana Madagasikara',
-      converterTitle: 'Euro (€) ↔ Ariary (Ar)',
+      converterTitle: 'Euro (€) ↔ Ariary (Ar) · Tsy misy fetra',
       euroLabel: 'Vola amin’ny Euro (€)',
       ariaryLabel: 'Sandany tombanana amin’ny Ariary (Ar)',
       indicativeRate: 'Taham-panakalozana : 1 € ≈',
       depositAmountPrefix: 'Handefa dosie mitentina',
+      applyToSimulator: 'Ampiasaina ao amin’ny mpikajy',
     },
     card: {
       typeInvest: 'Fampiasam-bola',

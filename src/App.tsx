@@ -698,9 +698,6 @@ export default function App() {
                     onOpenSimulateur={() => setActiveTab('simulateur')}
                     onOpenContactInvestors={() => setActiveTab('prendre_contact')}
                     onOpenHelp={() => setActiveTab('aide')}
-                    onOpenDepositWithAmount={(amountEuro) =>
-                      handleOpenDepositWithType('investissement', amountEuro)
-                    }
                   />
                 )}
 

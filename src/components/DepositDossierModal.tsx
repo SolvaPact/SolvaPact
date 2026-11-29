@@ -767,7 +767,7 @@ Ma demande : ${trimmed}`
           const rawAmt = Number(pickFlexTag(['MONTANT']).replace(/[^\d]/g, ''));
           const rawDur = Number(pickFlexTag(['DUREE', 'DURÉE']).replace(/[^\d]/g, ''));
           const rawRate = Number(pickFlexTag(['TAUX']).replace(',', '.').replace(/[^\d.]/g, ''));
-          const pAmount = rawAmt >= 500 && rawAmt <= 1000000 ? rawAmt : amountRequested;
+          const pAmount = Number.isFinite(rawAmt) && rawAmt >= 500 ? rawAmt : amountRequested;
           const pTerm = rawDur >= 12 && rawDur <= 120 ? snapTerm(rawDur) : termMonths;
           const pRate =
             detectedMode === 'parts_sociales' || detectedMode === 'redevance_ca'
@@ -1805,7 +1805,6 @@ Ma demande : ${trimmed}`
                   <input
                     type="number"
                     min="500"
-                    max="1000000"
                     required
                     value={amountRequested}
                     onChange={(e) => setAmountRequested(Number(e.target.value))}
