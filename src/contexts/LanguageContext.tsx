@@ -26,6 +26,8 @@ export interface Translations {
     depositDossier: string;
     investorRole: string;
     applicantRole: string;
+    investorSpace: string;
+    applicantSpace: string;
     profileTooltip: string;
     switchLanguage: string;
   };
@@ -258,6 +260,16 @@ export interface Translations {
     intro: string;
     registerTab: string;
     loginTab: string;
+    chooseRoleTitle: string;
+    chooseRoleSubtitle: string;
+    investorCardTitle: string;
+    investorCardDesc: string;
+    investorCardBadge: string;
+    applicantCardTitle: string;
+    applicantCardDesc: string;
+    applicantCardBadge: string;
+    googleContinueInvestor: string;
+    googleContinueApplicant: string;
   };
 }
 
@@ -284,6 +296,8 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       depositDossier: 'Déposer un dossier',
       investorRole: 'Investisseur',
       applicantRole: 'Demandeur',
+      investorSpace: 'Espace Investisseur',
+      applicantSpace: 'Espace Demandeur',
       profileTooltip: 'Modifier mon statut (Demandeur / Investisseur) et ma lettre de consentement',
       switchLanguage: 'Changer de langue',
     },
@@ -293,9 +307,9 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       subline1: 'Investissements, Parts Sociales & Prêts P2P',
       subline2: 'Autres sujets & Projets',
       subline3: 'Accord direct entre vous',
-      headline: 'Financez vos projets ou trouvez un partenaire en direct à Madagascar.',
+      headline: 'Trouvez un investisseur pour financer vos projets à Madagascar.',
       description:
-        'SolvaPact réunit porteurs de projets malgaches, entrepreneurs, particuliers et investisseurs locaux ou de la diaspora. Consultez un dossier, échangez en direct via la messagerie ou Gmail / téléphone, puis réalisez vos transferts (MVola, Orange Money, Airtel Money ou virement bancaire) en dehors du site.',
+        "SolvaPact propulse vos projets à Madagascar sans passer par la case banque. Nous connectons directement les entrepreneurs et les investisseurs sur une plateforme 100 % sécurisée. Obtenez un financement rapide, transparent et à coût réduit pour concrétiser vos idées dès aujourd'hui.",
       depositBtn: 'Déposer un dossier',
       connectBtn: 'Prendre contact (Investisseurs)',
       exploreBtn: 'Explorer les dossiers',
@@ -532,13 +546,24 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
     },
     authGate: {
       headerSub: 'Investissement Direct · Projets · Accords Privés',
-      freeAccessBadge: 'Inscription gratuite · Accès immédiat',
-      eyebrow: 'Plateforme P2P Sans Intermédiaire Bancaire',
-      headline: 'Créez votre compte gratuit pour accéder à SolvaPact',
+      freeAccessBadge: 'Connexion sécurisée · Accès immédiat',
+      eyebrow: 'Plateforme P2P Sans Intermédiaire Bancaire · Madagascar',
+      headline: 'Connectez-vous et accédez à votre espace dédié',
       intro:
-        "SolvaPact met en relation des particuliers, entrepreneurs et investisseurs pour financer un projet ou structurer un apport en direct sous seing privé. L'inscription est gratuite : vous ne payez que lorsque vous décidez de publier un dossier.",
+        "SolvaPact propulse vos projets à Madagascar sans passer par la case banque. Choisissez votre rôle ci-contre pour ouvrir directement votre page dédiée Investisseur (voir tous les projets) ou Demandeur (déposer un dossier).",
       registerTab: 'Créer mon compte (Gratuit)',
       loginTab: 'Déjà inscrit ? Se connecter',
+      chooseRoleTitle: 'Choisissez votre profil pour accéder à votre page dédiée',
+      chooseRoleSubtitle:
+        'Sélectionnez Investisseur pour consulter les projets à financer, ou Demandeur pour déposer votre dossier et trouver un financement.',
+      investorCardTitle: 'Je suis Investisseur',
+      investorCardDesc: 'Voir les projets à Madagascar, négocier en direct et recevoir des dossiers ciblés',
+      investorCardBadge: 'Page dédiée · Voir les projets',
+      applicantCardTitle: 'Je suis Demandeur',
+      applicantCardDesc: 'Déposer un dossier, simuler en € / Ar et contacter les investisseurs',
+      applicantCardBadge: 'Page dédiée · Déposer un dossier',
+      googleContinueInvestor: 'Continuer en tant qu’Investisseur avec Google',
+      googleContinueApplicant: 'Continuer en tant que Demandeur avec Google',
     },
   },
   en: {
@@ -563,6 +588,8 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       depositDossier: 'Submit a dossier',
       investorRole: 'Investor',
       applicantRole: 'Applicant',
+      investorSpace: 'Investor Space',
+      applicantSpace: 'Applicant Space',
       profileTooltip: 'Update my role (Applicant / Investor) and consent letter',
       switchLanguage: 'Switch language',
     },
@@ -572,9 +599,9 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       subline1: 'Investments, Equity & P2P Loans',
       subline2: 'Other topics & Projects',
       subline3: 'Direct private agreement',
-      headline: 'Fund your projects or find a direct partner in Madagascar.',
+      headline: 'Find an investor to fund your projects in Madagascar.',
       description:
-        'SolvaPact connects Malagasy project owners, entrepreneurs, individuals, and local or diaspora investors. Browse dossiers, talk directly via chat, Gmail or phone, and settle transfers (MVola, Orange Money, Airtel Money, or bank wire) off-site.',
+        'SolvaPact powers your projects in Madagascar without going through a bank. We connect entrepreneurs and investors directly on a 100% secure platform. Get fast, transparent, low-cost financing to bring your ideas to life today.',
       depositBtn: 'Submit a dossier',
       connectBtn: 'Connect (Investors)',
       exploreBtn: 'Explore dossiers',
@@ -809,13 +836,24 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
     },
     authGate: {
       headerSub: 'Direct Investment · Projects · Private Agreements',
-      freeAccessBadge: 'Free sign-up · Instant access',
-      eyebrow: 'P2P Platform Without Banking Intermediaries',
-      headline: 'Create your free account to access SolvaPact',
+      freeAccessBadge: 'Secure sign-in · Instant access',
+      eyebrow: 'P2P Platform Without Banking Intermediaries · Madagascar',
+      headline: 'Sign in and enter your dedicated workspace',
       intro:
-        'SolvaPact connects individuals, entrepreneurs, and investors to finance a project or structure a direct private agreement. Sign-up is free: you only pay when you choose to publish a dossier.',
+        'SolvaPact powers your projects in Madagascar without going through a bank. Choose your role to go straight to your dedicated Investor page (browse projects) or Applicant page (submit a dossier).',
       registerTab: 'Create my account (Free)',
       loginTab: 'Already registered? Sign in',
+      chooseRoleTitle: 'Choose your profile to enter your dedicated page',
+      chooseRoleSubtitle:
+        'Select Investor to browse projects to fund, or Applicant to submit your dossier and find financing.',
+      investorCardTitle: 'I am an Investor',
+      investorCardDesc: 'Browse Madagascar projects, negotiate directly and receive targeted dossiers',
+      investorCardBadge: 'Dedicated page · View projects',
+      applicantCardTitle: 'I am an Applicant',
+      applicantCardDesc: 'Submit a dossier, simulate in € / Ar and contact investors directly',
+      applicantCardBadge: 'Dedicated page · Submit dossier',
+      googleContinueInvestor: 'Continue as Investor with Google',
+      googleContinueApplicant: 'Continue as Applicant with Google',
     },
   },
   mg: {
@@ -840,6 +878,8 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       depositDossier: 'Handefa dosie',
       investorRole: 'Mpampiasa vola',
       applicantRole: 'Mpangataka',
+      investorSpace: 'Sehatra Mpampiasa vola',
+      applicantSpace: 'Sehatra Mpangataka',
       profileTooltip: 'Hanova ny sata (Mpangataka / Mpampiasa vola) sy ny taratasy fanekena',
       switchLanguage: 'Hanova fiteny',
     },
@@ -849,9 +889,9 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       subline1: 'Fampiasam-bola, Petrabola & Findramam-bola',
       subline2: 'Lohahevitra hafa & Tetikasa',
       subline3: 'Fifanarahana mivantana',
-      headline: 'Mahazoa famatsiam-bola na mpiara-miasa mivantana eto Madagasikara.',
+      headline: 'Mitadiava mpampiasa vola hamatsy ny tetikasanao eto Madagasikara.',
       description:
-        'SolvaPact dia mampifandray ireo tompon-tetikasa malagasy, mpandraharaha, olon-tsotra ary mpampiasa vola eto an-toerana na any am-pielezana. Jereo ny dosie, miresaha mivantana amin’ny hafatra, Gmail na telefaona, ary ataovy ivelan’ny tranonkala ny fandoavana (MVola, Orange Money, Airtel Money na banky).',
+        'Ny SolvaPact dia manosika ny tetikasanao eto Madagasikara tsy mila mandalo banky. Mampifandray mivantana ny mpandraharaha sy ny mpampiasa vola eo amin’ny sehatra azo antoka 100 % izahay. Mahazoa famatsiam-bola haingana, mangarahara ary mora vidy hanatanterahana ny hevitrao anio.',
       depositBtn: 'Handefa dosie',
       connectBtn: 'Mifandraisa (Mpampiasa vola)',
       exploreBtn: 'Hijery ireo dosie',
@@ -1088,13 +1128,24 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
     },
     authGate: {
       headerSub: 'Fampiasam-bola Mivantana · Tetikasa · Fifanarahana Manokana',
-      freeAccessBadge: 'Fisoratana anarana maimaim-poana · Fidirana avy hatrany',
-      eyebrow: 'Sehatra P2P tsy misy banky mpanelanelana',
-      headline: 'Mamorona kaonty maimaim-poana hidirana ao amin’ny SolvaPact',
+      freeAccessBadge: 'Fidirana azo antoka · Maimaim-poana',
+      eyebrow: 'Sehatra P2P tsy misy banky mpanelanelana · Madagasikara',
+      headline: 'Midira ary mandehana mivantana amin’ny sehatrao natokana',
       intro:
-        'SolvaPact dia mampifandray olon-tsotra, mpandraharaha ary mpampiasa vola hamatsiana tetikasa na fifanarahana mivantana. Maimaim-poana ny fisoratana anarana : rehefa hamoaka dosie ihany vao mandoa sarany.',
+        'Ny SolvaPact dia manosika ny tetikasanao eto Madagasikara tsy mila mandalo banky. Fidio ny anjara asanao mba hidirana avy hatrany ao amin’ny pejin’ny Mpampiasa vola (hijery tetikasa) na Mpangataka (handefa dosie).',
       registerTab: 'Mamorona kaonty (Maimaim-poana)',
       loginTab: 'Efa manana kaonty? Hiditra',
+      chooseRoleTitle: 'Fidio ny sokajinao hidirana amin’ny pejy natokana ho anao',
+      chooseRoleSubtitle:
+        'Fidio Mpampiasa vola hijerena ireo tetikasa azo vatsiana, na Mpangataka handefasana dosie sy hitadiavana mpamatsy vola.',
+      investorCardTitle: 'Mpampiasa vola aho',
+      investorCardDesc: 'Hijery ireo tetikasa eto Madagasikara, hiresaka mivantana sy handray dosie',
+      investorCardBadge: 'Pejy natokana · Hijery tetikasa',
+      applicantCardTitle: 'Mpangataka aho',
+      applicantCardDesc: 'Handefa dosie, hikajy € / Ar ary hifandray mivantana amin’ny mpampiasa vola',
+      applicantCardBadge: 'Pejy natokana · Handefa dosie',
+      googleContinueInvestor: 'Tohizo amin’ny Google (Mpampiasa vola)',
+      googleContinueApplicant: 'Tohizo amin’ny Google (Mpangataka)',
     },
   },
 };

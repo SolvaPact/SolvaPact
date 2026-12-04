@@ -1,7 +1,17 @@
 import React from 'react';
 import { ActiveTab, User, Dossier } from '../types';
 import { getLoyaltyNameColorClass, getLoyaltyStatus } from '../utils/finance';
-import { PlusCircle, LogOut, HelpCircle, Award, Compass, BarChart3, Send } from 'lucide-react';
+import {
+  PlusCircle,
+  LogOut,
+  HelpCircle,
+  Award,
+  Compass,
+  BarChart3,
+  Send,
+  TrendingUp,
+  FolderPlus,
+} from 'lucide-react';
 import solvapactLogo from '../assets/images/solvapact_logo_1793983769514.jpg';
 import { LoyaltyVerifiedBadge } from './LoyaltyVerifiedBadge';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -39,6 +49,12 @@ export const Header: React.FC<HeaderProps> = ({
   const autreCount = dossiers.filter((d) => d.type === 'autre').length;
   const loyalty = getLoyaltyStatus(currentUser);
   const nameColorClass = getLoyaltyNameColorClass(loyalty.tier, false);
+  const homeTab: ActiveTab =
+    currentUser?.role === 'investisseur'
+      ? 'espace_investisseur'
+      : currentUser?.role === 'demandeur'
+      ? 'espace_demandeur'
+      : 'explorer';
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-orange-200/70">
@@ -47,7 +63,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Zone 1: Wordmark & Logo Madagascar */}
           <div className="flex items-center gap-3 shrink-0">
             <button
-              onClick={() => setActiveTab('explorer')}
+              onClick={() => setActiveTab(homeTab)}
               className="text-left group flex items-center gap-2.5 focus:outline-none cursor-pointer"
               title="SolvaPact Madagascar"
             >
@@ -80,7 +96,33 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Zone 2: Navigation Links */}
-          <nav className="hidden xl:flex items-center gap-3.5 text-xs font-medium text-slate-600">
+          <nav className="hidden xl:flex items-center gap-3 text-xs font-medium text-slate-600">
+            {currentUser?.role === 'investisseur' ? (
+              <button
+                onClick={() => setActiveTab('espace_investisseur')}
+                className={`hover:text-emerald-800 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1 cursor-pointer ${
+                  activeTab === 'espace_investisseur'
+                    ? 'text-emerald-900 font-bold border-b-2 border-emerald-800'
+                    : ''
+                }`}
+              >
+                <TrendingUp className="w-3.5 h-3.5" />
+                <span>{t.header.investorSpace}</span>
+              </button>
+            ) : currentUser?.role === 'demandeur' ? (
+              <button
+                onClick={() => setActiveTab('espace_demandeur')}
+                className={`hover:text-orange-600 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1 cursor-pointer ${
+                  activeTab === 'espace_demandeur'
+                    ? 'text-orange-600 font-bold border-b-2 border-orange-600'
+                    : ''
+                }`}
+              >
+                <FolderPlus className="w-3.5 h-3.5" />
+                <span>{t.header.applicantSpace}</span>
+              </button>
+            ) : null}
+
             <button
               onClick={() => setActiveTab('decouverte')}
               className={`hover:text-emerald-800 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1 cursor-pointer ${
@@ -261,6 +303,30 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Tablet / Mobile subbar */}
       <div className="xl:hidden flex items-center justify-start sm:justify-around overflow-x-auto thin-scrollbar border-t border-orange-100 px-2 py-1.5 bg-[#faf6f0] text-xs gap-1.5">
+        {currentUser?.role === 'investisseur' ? (
+          <button
+            onClick={() => setActiveTab('espace_investisseur')}
+            className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${
+              activeTab === 'espace_investisseur'
+                ? 'font-bold text-emerald-900 border-b-2 border-emerald-900'
+                : 'text-slate-600'
+            }`}
+          >
+            {t.header.investorSpace}
+          </button>
+        ) : currentUser?.role === 'demandeur' ? (
+          <button
+            onClick={() => setActiveTab('espace_demandeur')}
+            className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${
+              activeTab === 'espace_demandeur'
+                ? 'font-bold text-orange-600 border-b-2 border-orange-600'
+                : 'text-slate-600'
+            }`}
+          >
+            {t.header.applicantSpace}
+          </button>
+        ) : null}
+
         <button
           onClick={() => setActiveTab('decouverte')}
           className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${

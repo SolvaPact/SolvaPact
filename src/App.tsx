@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  browserPopupRedirectResolver,
-  getRedirectResult,
   onAuthStateChanged,
   signOut,
+  User as FirebaseAuthUser,
 } from 'firebase/auth';
 import {
   AttachmentUploadPayload,
@@ -18,7 +17,6 @@ import {
 import { auth, getAuthHeaders } from './firebase';
 import {
   activateUserLoyaltyInFirestore,
-  createOrSyncUserProfile,
   deleteDossierInFirestore,
   fetchUserProfile,
   incrementLoyaltyAfterDossierInFirestore,
@@ -49,6 +47,9 @@ import { DailyReportModal } from './components/DailyReportModal';
 import { InvestorContactView } from './components/InvestorContactView';
 import { SendDossierToInvestorModal } from './components/SendDossierToInvestorModal';
 import { InvestorProfileSettingsModal } from './components/InvestorProfileSettingsModal';
+import { AccountEntryGate } from './components/AccountEntryGate';
+import { InvestorWorkspaceView } from './components/InvestorWorkspaceView';
+import { DemandeurWorkspaceView } from './components/DemandeurWorkspaceView';
 import {
   MADAGASCAR_SECTION_BG,
   MadagascarBackdropEffect,
@@ -77,6 +78,7 @@ import {
   MessageSquare,
   ExternalLink,
   CheckCircle2,
+  Loader2,
 } from 'lucide-react';
 import { useLanguage } from './contexts/LanguageContext';
 
@@ -85,6 +87,8 @@ export default function App() {
   const [dossiers, setDossiers] = useState<Dossier[]>([]);
   const [dossiersLoading, setDossiersLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [authInitializing, setAuthInitializing] = useState(true);
+  const [pendingEntryFbUser, setPendingEntryFbUser] = useState<FirebaseAuthUser | null>(null);
   const [creatorThreads, setCreatorThreads] = useState<FirestoreNegotiationThread[]>([]);
   const [investorDirectory, setInvestorDirectory] = useState<InvestorDirectoryEntry[]>([]);
   const [incomingSubmissions, setIncomingSubmissions] = useState<DirectSubmission[]>([]);
@@ -98,11 +102,12 @@ export default function App() {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [pendingActionAfterAuth, setPendingActionAfterAuth] = useState<(() => void) | null>(null);
   const [paymentBanner, setPaymentBanner] = useState<string | null>(null);
-  const isAuthModalOpenRef = useRef(false);
+  const initialAuthResolvedRef = useRef(false);
+  const currentUserRef = useRef<User | null>(null);
 
   useEffect(() => {
-    isAuthModalOpenRef.current = isAuthModalOpen;
-  }, [isAuthModalOpen]);
+    currentUserRef.current = currentUser;
+  }, [currentUser]);
 
   // Clean legacy localStorage test artifacts once
   useEffect(() => {
@@ -131,30 +136,42 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // Firebase Auth listener -> hydrate Firestore user profile
+  // Firebase Auth listener -> hydrate Firestore user profile on boot and route by role
   useEffect(() => {
-    getRedirectResult(auth, browserPopupRedirectResolver).catch((err) => {
-      console.warn('Redirect sign-in result check:', err);
-    });
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       if (!fbUser) {
         setCurrentUser(null);
+        setPendingEntryFbUser(null);
         setCreatorThreads([]);
+        initialAuthResolvedRef.current = true;
+        setAuthInitializing(false);
         return;
       }
+
+      // While logged out, AccountEntryGate owns role orientation & profile completion
+      if (initialAuthResolvedRef.current && !currentUserRef.current) {
+        return;
+      }
+
       try {
-        let profile = await fetchUserProfile(fbUser.uid);
-        if (!profile && !isAuthModalOpenRef.current) {
-          profile = await createOrSyncUserProfile(fbUser, {
-            role: 'demandeur',
-            city: 'Antananarivo',
-          });
-        }
+        const profile = await fetchUserProfile(fbUser.uid);
         if (profile) {
-          setCurrentUser(applyOwnerGoldStatus(profile));
+          const upgraded = applyOwnerGoldStatus(profile);
+          setCurrentUser(upgraded);
+          setPendingEntryFbUser(null);
+          if (!initialAuthResolvedRef.current) {
+            setActiveTab(
+              upgraded.role === 'investisseur' ? 'espace_investisseur' : 'espace_demandeur'
+            );
+          }
+        } else {
+          setPendingEntryFbUser(fbUser);
         }
       } catch (err) {
         console.error('Failed loading Firebase profile:', err);
+      } finally {
+        initialAuthResolvedRef.current = true;
+        setAuthInitializing(false);
       }
     });
     return () => unsubscribe();
@@ -237,7 +254,7 @@ export default function App() {
   }, [currentUser?.uid]);
 
   // Tab & Modals State
-  const [activeTab, setActiveTab] = useState<ActiveTab>('explorer');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('espace_demandeur');
   const [selectedDossierForDetail, setSelectedDossierForDetail] = useState<Dossier | null>(null);
   const [contactDossier, setContactDossier] = useState<Dossier | null>(null);
   const [contactInitialThread, setContactInitialThread] =
@@ -364,6 +381,10 @@ export default function App() {
   const handleAuthSuccess = (user: User) => {
     const upgraded = applyOwnerGoldStatus(user);
     setCurrentUser(upgraded);
+    setPendingEntryFbUser(null);
+    setActiveTab(
+      upgraded.role === 'investisseur' ? 'espace_investisseur' : 'espace_demandeur'
+    );
     if (pendingActionAfterAuth) {
       pendingActionAfterAuth();
       setPendingActionAfterAuth(null);
@@ -483,12 +504,13 @@ export default function App() {
       console.error('Sign out error:', err);
     }
     setCurrentUser(null);
+    setPendingEntryFbUser(null);
     setInvestorDirectory([]);
     setIncomingSubmissions([]);
     setSentSubmissions([]);
     setSelectedInvestorForSend(null);
     setIsDailyReportOpen(false);
-    setActiveTab('explorer');
+    setActiveTab('espace_demandeur');
   };
 
   const handleOpenDepositWithType = (
@@ -506,7 +528,6 @@ export default function App() {
     setDepositDefaultType('investissement');
     setDepositPrefill({});
     requireAuth(() => {
-      setActiveTab('explorer');
       setDepositGuidedBySolva(true);
       setIsDepositModalOpen(true);
     });
@@ -603,6 +624,26 @@ export default function App() {
   const loyalty = getLoyaltyStatus(currentUser);
   const unreadIncomingCount = incomingSubmissions.filter((s) => s.status === 'envoye').length;
 
+  if (authInitializing) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center gap-4 px-4">
+        <Loader2 className="w-8 h-8 animate-spin text-orange-400" />
+        <p className="text-sm font-semibold text-slate-300">
+          Chargement de SolvaPact Madagascar...
+        </p>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <AccountEntryGate
+        initialPendingUser={pendingEntryFbUser}
+        onAuthSuccess={(user) => handleAuthSuccess(user)}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#fcfaf6] text-slate-900 flex flex-col font-sans selection:bg-orange-600 selection:text-white">
       <Header
@@ -638,11 +679,58 @@ export default function App() {
       )}
 
       <main className="flex-1 flex flex-col">
+        {/* VIEW: ESPACE DÉDIÉ INVESTISSEUR */}
+        {activeTab === 'espace_investisseur' && (
+          <InvestorWorkspaceView
+            currentUser={currentUser}
+            dossiers={dossiers}
+            dossiersLoading={dossiersLoading}
+            incomingSubmissions={incomingSubmissions}
+            onSelectDossier={(d) => setSelectedDossierForDetail(d)}
+            onStartNegotiation={(d) => handleOpenContact(d)}
+            canMarkAccepted={canMarkDossierAccepted}
+            onMarkAccepted={handleMarkDossierAccepted}
+            onDeleteDossier={handleDeleteDossier}
+            onOpenConnectView={() => setActiveTab('prendre_contact')}
+            onOpenProfileSettings={() => setIsProfileModalOpen(true)}
+            onOpenSimulator={() => setActiveTab('simulateur')}
+          />
+        )}
+
+        {/* VIEW: ESPACE DÉDIÉ DEMANDEUR */}
+        {activeTab === 'espace_demandeur' && (
+          <DemandeurWorkspaceView
+            currentUser={currentUser}
+            myDossiers={myDossiers}
+            allDossiers={dossiers}
+            creatorThreads={creatorThreads}
+            sentSubmissions={sentSubmissions}
+            investorCount={investorDirectory.length}
+            onOpenDeposit={(type) => handleOpenDepositWithType(type)}
+            onStartGuidedDossier={handleStartGuidedDossier}
+            onOpenConnectInvestors={() => setActiveTab('prendre_contact')}
+            onOpenSimulator={() => setActiveTab('simulateur')}
+            onOpenProfileSettings={() => setIsProfileModalOpen(true)}
+            onSelectDossier={(d) => setSelectedDossierForDetail(d)}
+            onOpenContact={(d, th) => handleOpenContact(d, th)}
+            onDeleteDossier={handleDeleteDossier}
+            canMarkAccepted={canMarkDossierAccepted}
+            onMarkAccepted={handleMarkDossierAccepted}
+            onClearAllMine={handleClearAllTests}
+          />
+        )}
+
         {/* VIEW: DÉCOUVERTE / EXPLICATION DU SITE */}
         {activeTab === 'decouverte' && (
           <PlatformDiscoveryView
             currentUser={currentUser}
-            onExploreMarketplace={() => setActiveTab('explorer')}
+            onExploreMarketplace={() =>
+              setActiveTab(
+                currentUser.role === 'investisseur'
+                  ? 'espace_investisseur'
+                  : 'espace_demandeur'
+              )
+            }
             onOpenDeposit={() => handleOpenDepositWithType('investissement')}
             onOpenContactInvestors={() => setActiveTab('prendre_contact')}
             onOpenLoyalty={() =>
@@ -1238,7 +1326,18 @@ export default function App() {
           isOpen={isProfileModalOpen}
           currentUser={currentUser}
           onClose={() => setIsProfileModalOpen(false)}
-          onUpdated={(updatedUser) => setCurrentUser(applyOwnerGoldStatus(updatedUser))}
+          onUpdated={(updatedUser) => {
+            const upgraded = applyOwnerGoldStatus(updatedUser);
+            const roleChanged = upgraded.role !== currentUser.role;
+            setCurrentUser(upgraded);
+            if (roleChanged) {
+              setActiveTab(
+                upgraded.role === 'investisseur'
+                  ? 'espace_investisseur'
+                  : 'espace_demandeur'
+              );
+            }
+          }}
         />
       )}
 
