@@ -309,14 +309,15 @@ export const DemandeurWorkspaceView: React.FC<DemandeurWorkspaceViewProps> = ({
                   className="px-5 py-2.5 text-xs font-bold text-white bg-orange-600 rounded-xl hover:bg-orange-500 transition-colors inline-flex items-center gap-2 shadow-xs cursor-pointer"
                 >
                   <PlusCircle className="w-4 h-4" />
-                  <span>Déposer un dossier (Investissement)</span>
+                  <span>Déposer un dossier</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => onOpenDeposit('autre')}
-                  className="px-4 py-2.5 text-xs font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer"
+                  onClick={onStartGuidedDossier}
+                  className="px-4 py-2.5 text-xs font-bold text-emerald-900 bg-emerald-100 hover:bg-emerald-200 rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <span>Autre sujet</span>
+                  <Sparkles className="w-4 h-4 text-emerald-700" />
+                  <span>Préparer avec SolvaSolution IA</span>
                 </button>
               </div>
             </div>

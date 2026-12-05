@@ -6,7 +6,6 @@ import {
   COUNTRIES,
   INVESTOR_STRUCTURES,
   INVESTOR_TYPES,
-  MADAGASCAR_CITIES,
   NATIONALITIES,
 } from '../utils/locations';
 import {
@@ -43,7 +42,7 @@ export const InvestorProfileSettingsModal: React.FC<InvestorProfileSettingsModal
   const [customNationality, setCustomNationality] = useState('');
   const [country, setCountry] = useState(currentUser.country || 'Madagascar');
   const [customCountry, setCustomCountry] = useState('');
-  const [city, setCity] = useState(currentUser.city || 'Antananarivo');
+  const [city, setCity] = useState(currentUser.city || '');
   const [phone, setPhone] = useState(currentUser.phone || '');
   const [profession, setProfession] = useState(
     currentUser.profession ||
@@ -101,7 +100,7 @@ export const InvestorProfileSettingsModal: React.FC<InvestorProfileSettingsModal
       setCustomCountry(curCountry);
     }
 
-    setCity(currentUser.city || 'Antananarivo');
+    setCity(currentUser.city || '');
     setPhone(currentUser.phone || '');
     setProfession(
       currentUser.profession ||
@@ -168,7 +167,7 @@ export const InvestorProfileSettingsModal: React.FC<InvestorProfileSettingsModal
         role,
         nationality: finalNationality,
         country: finalCountry,
-        city: city.trim() || 'Antananarivo',
+        city: city.trim() || 'Madagascar',
         phone: phone.trim() || undefined,
         profession: profession.trim() || undefined,
         experienceYears: parsedExp,
@@ -353,17 +352,11 @@ export const InvestorProfileSettingsModal: React.FC<InvestorProfileSettingsModal
                   <input
                     type="text"
                     required
-                    list="profile-cities-datalist"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    placeholder="Antananarivo, Paris, Saint-Denis..."
+                    placeholder="Saisissez votre ville..."
                     className="w-full pl-8 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                   />
-                  <datalist id="profile-cities-datalist">
-                    {MADAGASCAR_CITIES.map((c) => (
-                      <option key={c} value={c} />
-                    ))}
-                  </datalist>
                 </div>
               </div>
 
@@ -425,7 +418,7 @@ export const InvestorProfileSettingsModal: React.FC<InvestorProfileSettingsModal
                 maxLength={600}
                 value={bioSummary}
                 onChange={(e) => setBioSummary(e.target.value)}
-                placeholder="Ex: Entrepreneur franco-malgache basé à Antananarivo depuis 8 ans dans le BTP et l'agro-alimentaire."
+                placeholder="Ex: Entrepreneur franco-malgache actif depuis 8 ans dans le BTP et l'agro-alimentaire."
                 className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
               />
             </div>
@@ -495,7 +488,7 @@ export const InvestorProfileSettingsModal: React.FC<InvestorProfileSettingsModal
                     type="text"
                     value={preferredZones}
                     onChange={(e) => setPreferredZones(e.target.value)}
-                    placeholder="Ex: Antananarivo, Toamasina, Nosy Be..."
+                    placeholder="Ex: Tout Madagascar, Diaspora..."
                     className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
                   />
                 </div>
@@ -542,7 +535,7 @@ export const InvestorProfileSettingsModal: React.FC<InvestorProfileSettingsModal
                   maxLength={600}
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  placeholder="Ex: Investisseur basé à Antananarivo, ouvert aux prises de parts sociales et prêts directs avec garanties."
+                  placeholder="Ex: Investisseur ouvert aux prises de parts sociales et prêts directs avec garanties."
                   className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
                 />
               </div>

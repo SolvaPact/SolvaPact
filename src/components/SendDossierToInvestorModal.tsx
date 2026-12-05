@@ -10,7 +10,7 @@ import {
 import { sendDirectDossierToInvestor } from '../services/firestoreService';
 import { formatAriaryApprox, formatEuro } from '../utils/finance';
 import { useModalEscape } from '../utils/useModalEscape';
-import { COUNTRIES, MADAGASCAR_CITIES, NATIONALITIES } from '../utils/locations';
+import { COUNTRIES, NATIONALITIES } from '../utils/locations';
 import {
   X,
   Send,
@@ -76,7 +76,7 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
   const [equityPercentage, setEquityPercentage] = useState<string>('15');
   const [projectCountry, setProjectCountry] = useState('Madagascar');
   const [customProjectCountry, setCustomProjectCountry] = useState('');
-  const [projectCity, setProjectCity] = useState('Antananarivo');
+  const [projectCity, setProjectCity] = useState('');
   const [projectStage, setProjectStage] = useState('En cours de structuration');
   const [useOfFunds, setUseOfFunds] = useState('');
   const [guaranteeSummary, setGuaranteeSummary] = useState('');
@@ -91,7 +91,7 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
   const [customSenderNationality, setCustomSenderNationality] = useState('');
   const [senderCountry, setSenderCountry] = useState(currentUser?.country || 'Madagascar');
   const [customSenderCountry, setCustomSenderCountry] = useState('');
-  const [senderCity, setSenderCity] = useState(currentUser?.city || 'Antananarivo');
+  const [senderCity, setSenderCity] = useState(currentUser?.city || '');
   const [senderProfession, setSenderProfession] = useState(
     currentUser?.profession || 'Entrepreneur / Porteur de projet'
   );
@@ -111,7 +111,7 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
     setSelectedDossierId(myDossiers[0]?.id || '');
     setProjectCountry('Madagascar');
     setCustomProjectCountry('');
-    setProjectCity('Antananarivo');
+    setProjectCity('');
     setProjectStage('En cours de structuration');
     setUseOfFunds('');
     setGuaranteeSummary('');
@@ -137,7 +137,7 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
       setCustomSenderCountry(curCountry);
     }
 
-    setSenderCity(currentUser?.city || 'Antananarivo');
+    setSenderCity(currentUser?.city || '');
     setSenderProfession(currentUser?.profession || 'Entrepreneur / Porteur de projet');
     setSenderBio(currentUser?.bioSummary || '');
     setPersonalMessage(
@@ -186,7 +186,7 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
       projectCountry === 'Autre pays' && customProjectCountry.trim()
         ? customProjectCountry.trim()
         : projectCountry;
-    let finalProjectCity = projectCity.trim() || senderCity.trim() || 'Antananarivo';
+    let finalProjectCity = projectCity.trim() || senderCity.trim() || 'Madagascar';
     let finalProjectStage: string | undefined = projectStage.trim() || undefined;
     let finalUseOfFunds: string | undefined = useOfFunds.trim() || undefined;
     let finalGuaranteeSummary: string | undefined = guaranteeSummary.trim() || undefined;
@@ -212,7 +212,7 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
       finalProjectCity =
         selectedDossier.projectDetails?.projectCity ||
         selectedDossier.applicant.city ||
-        'Antananarivo';
+        'Madagascar';
       finalProjectStage = selectedDossier.projectDetails?.projectStage;
       finalUseOfFunds = selectedDossier.projectDetails?.useOfFunds;
       finalGuaranteeSummary = selectedDossier.guaranteeType;
@@ -252,7 +252,7 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
         senderPhone: senderPhone.trim() || undefined,
         senderNationality: finalSenderNationality,
         senderCountry: finalSenderCountry,
-        senderCity: senderCity.trim() || 'Antananarivo',
+        senderCity: senderCity.trim() || 'Madagascar',
         senderProfession: senderProfession.trim() || undefined,
         senderBio: senderBio.trim() || undefined,
         investorUid: investor.uid,
@@ -484,7 +484,7 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
                     <input
                       type="text"
                       required
-                      placeholder="Ex: Extension boulangerie artisanale à Antananarivo"
+                      placeholder="Ex: Extension boulangerie artisanale"
                       value={dossierTitle}
                       onChange={(e) => setDossierTitle(e.target.value)}
                       className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -623,17 +623,11 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
                     <input
                       type="text"
                       required
-                      list="direct-project-cities"
                       value={projectCity}
                       onChange={(e) => setProjectCity(e.target.value)}
-                      placeholder="Antananarivo, Toamasina, Nosy Be..."
+                      placeholder="Ville / Zone du projet..."
                       className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
-                    <datalist id="direct-project-cities">
-                      {MADAGASCAR_CITIES.map((c) => (
-                        <option key={c} value={c} />
-                      ))}
-                    </datalist>
                   </div>
 
                   <div>
@@ -786,16 +780,11 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
                   <input
                     type="text"
                     required
-                    list="direct-sender-cities"
+                    placeholder="Votre ville..."
                     value={senderCity}
                     onChange={(e) => setSenderCity(e.target.value)}
                     className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                   />
-                  <datalist id="direct-sender-cities">
-                    {MADAGASCAR_CITIES.map((c) => (
-                      <option key={c} value={c} />
-                    ))}
-                  </datalist>
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 block mb-1">
@@ -830,7 +819,7 @@ export const SendDossierToInvestorModal: React.FC<SendDossierToInvestorModalProp
                     maxLength={600}
                     value={senderBio}
                     onChange={(e) => setSenderBio(e.target.value)}
-                    placeholder="Ex: 7 ans d'expérience dans l'agro-alimentaire à Antananarivo, déjà gérant d'une première boutique rentable."
+                    placeholder="Ex: 7 ans d'expérience dans l'agro-alimentaire, déjà gérant d'une première boutique rentable."
                     className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                   />
                 </div>

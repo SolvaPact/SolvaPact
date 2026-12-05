@@ -27,6 +27,7 @@ import {
   subscribeToCreatorNegotiations,
   subscribeToDirectSubmissionsForUser,
   subscribeToInvestorDirectory,
+  subscribeToInvestorNegotiations,
   subscribeToPublicDossiers,
 } from './services/firestoreService';
 import { Header } from './components/Header';
@@ -49,6 +50,7 @@ import { SendDossierToInvestorModal } from './components/SendDossierToInvestorMo
 import { InvestorProfileSettingsModal } from './components/InvestorProfileSettingsModal';
 import { AccountEntryGate } from './components/AccountEntryGate';
 import { InvestorWorkspaceView } from './components/InvestorWorkspaceView';
+import { InvestorDealsView } from './components/InvestorDealsView';
 import { DemandeurWorkspaceView } from './components/DemandeurWorkspaceView';
 import {
   MADAGASCAR_SECTION_BG,
@@ -71,8 +73,7 @@ import {
   PlusCircle,
   FileCheck,
   Inbox,
-  PiggyBank,
-  FolderOpen,
+  Sparkles,
   Trash2,
   MessageSquareHeart,
   MessageSquare,
@@ -90,6 +91,7 @@ export default function App() {
   const [authInitializing, setAuthInitializing] = useState(true);
   const [pendingEntryFbUser, setPendingEntryFbUser] = useState<FirebaseAuthUser | null>(null);
   const [creatorThreads, setCreatorThreads] = useState<FirestoreNegotiationThread[]>([]);
+  const [investorThreads, setInvestorThreads] = useState<FirestoreNegotiationThread[]>([]);
   const [investorDirectory, setInvestorDirectory] = useState<InvestorDirectoryEntry[]>([]);
   const [incomingSubmissions, setIncomingSubmissions] = useState<DirectSubmission[]>([]);
   const [sentSubmissions, setSentSubmissions] = useState<DirectSubmission[]>([]);
@@ -177,10 +179,11 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // Creator live incoming negotiation threads + Investor Directory + Direct Submissions
+  // Creator + Investor live incoming negotiation threads + Investor Directory + Direct Submissions
   useEffect(() => {
     if (!currentUser?.uid) {
       setCreatorThreads([]);
+      setInvestorThreads([]);
       setInvestorDirectory([]);
       setIncomingSubmissions([]);
       setSentSubmissions([]);
@@ -189,6 +192,9 @@ export default function App() {
     }
     const unsubThreads = subscribeToCreatorNegotiations(currentUser.uid, (threads) => {
       setCreatorThreads(threads);
+    });
+    const unsubInvestorThreads = subscribeToInvestorNegotiations(currentUser.uid, (threads) => {
+      setInvestorThreads(threads);
     });
     const unsubDirectory = subscribeToInvestorDirectory((investors) => {
       setInvestorDirectory(investors);
@@ -207,6 +213,7 @@ export default function App() {
       : () => {};
     return () => {
       unsubThreads();
+      unsubInvestorThreads();
       unsubDirectory();
       unsubSubmissions();
       unsubAdminSubmissions();
@@ -291,11 +298,6 @@ export default function App() {
   // Filter dossiers according to current view / tab
   const getTabDossiers = () => {
     let list = dossiers;
-    if (activeTab === 'investissement') {
-      list = dossiers.filter((d) => d.type === 'investissement');
-    } else if (activeTab === 'autre') {
-      list = dossiers.filter((d) => d.type === 'autre');
-    }
 
     if (categoryFilter !== 'all') {
       list = list.filter((d) => d.category === categoryFilter);
@@ -603,7 +605,7 @@ export default function App() {
       userEmail: currentUser?.email,
     });
 
-    setActiveTab(enrichedDossier.type as ActiveTab);
+    setActiveTab('publication');
     setSurveyPaidAmount(paidAmount);
     setSurveyDossier(enrichedDossier);
   };
@@ -662,6 +664,7 @@ export default function App() {
         onOpenProfileSettings={currentUser ? () => setIsProfileModalOpen(true) : undefined}
         onOpenDailyReport={canSeeDailyReport ? () => setIsDailyReportOpen(true) : undefined}
         unreadIncomingCount={unreadIncomingCount}
+        applicantRepliesCount={creatorThreads.length}
       />
 
       {paymentBanner && (
@@ -691,9 +694,23 @@ export default function App() {
             canMarkAccepted={canMarkDossierAccepted}
             onMarkAccepted={handleMarkDossierAccepted}
             onDeleteDossier={handleDeleteDossier}
-            onOpenConnectView={() => setActiveTab('prendre_contact')}
+            onOpenConnectView={() => setActiveTab('suivi_investisseur')}
             onOpenProfileSettings={() => setIsProfileModalOpen(true)}
             onOpenSimulator={() => setActiveTab('simulateur')}
+          />
+        )}
+
+        {/* VIEW: SUIVI INVESTISSEUR (DOSSIERS REÇUS & NÉGOCIATIONS) */}
+        {activeTab === 'suivi_investisseur' && (
+          <InvestorDealsView
+            currentUser={currentUser}
+            dossiers={dossiers}
+            incomingSubmissions={incomingSubmissions}
+            investorThreads={investorThreads}
+            onOpenInvestorSpace={() => setActiveTab('espace_investisseur')}
+            onSelectDossier={(d) => setSelectedDossierForDetail(d)}
+            onOpenContact={(d, th) => handleOpenContact(d, th)}
+            onOpenProfileSettings={() => setIsProfileModalOpen(true)}
           />
         )}
 
@@ -731,6 +748,8 @@ export default function App() {
                   : 'espace_demandeur'
               )
             }
+            onOpenInvestorDeals={() => setActiveTab('suivi_investisseur')}
+            onOpenProfile={() => setIsProfileModalOpen(true)}
             onOpenDeposit={() => handleOpenDepositWithType('investissement')}
             onOpenContactInvestors={() => setActiveTab('prendre_contact')}
             onOpenLoyalty={() =>
@@ -742,16 +761,13 @@ export default function App() {
           />
         )}
 
-        {/* VIEW: EXPLORER / INVESTISSEMENT / AUTRE */}
+        {/* VIEW: EXPLORER / PUBLICATION */}
         {(activeTab === 'explorer' ||
+          activeTab === 'publication' ||
           activeTab === 'investissement' ||
           activeTab === 'autre') && (() => {
           const catalogVariant: MadagascarBackdropVariant =
-            activeTab === 'investissement'
-              ? 'invest'
-              : activeTab === 'autre'
-              ? 'other'
-              : 'explorer';
+            activeTab === 'explorer' ? 'explorer' : 'invest';
           return (
             <div className={`relative flex-1 overflow-hidden ${MADAGASCAR_SECTION_BG[catalogVariant]}`}>
               <MadagascarBackdropEffect variant={catalogVariant} />
@@ -789,90 +805,46 @@ export default function App() {
                   />
                 )}
 
-                {(activeTab === 'investissement' || activeTab === 'autre') && (
+                {(activeTab === 'publication' ||
+                  activeTab === 'investissement' ||
+                  activeTab === 'autre') && (
                   <section id="catalogue-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     <div className="mb-6 p-6 rounded-2xl bg-gradient-to-br from-white/95 via-white/95 to-orange-50/90 backdrop-blur-md border border-orange-200/70 shadow-xl">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-orange-600 block mb-1">
-                      {activeTab === 'investissement'
-                        ? t.catalog.eyebrowInvest
-                        : t.catalog.eyebrowOther}
-                    </span>
-                    <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-                      {activeTab === 'investissement'
-                        ? t.catalog.titleInvest
-                        : t.catalog.titleOther}
-                    </h2>
-                    <p className="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
-                      {t.catalog.subtitlePrep}{' '}
-                      <strong>{formatEuro(loyalty.publicationPrice)}</strong>{' '}
-                      <span className="text-slate-400">({formatAriaryApprox(loyalty.publicationPrice)})</span>{' '}
-                      {loyalty.discountPct > 0 ? `(${loyalty.label} -${loyalty.discountPct} %)` : ''}{' '}
-                      · <strong>{t.catalog.subtitleDirect}</strong> · {t.catalog.subtitleTransfers}
-                    </p>
-                  </div>
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                          <span className="text-xs font-bold uppercase tracking-wider text-orange-600 block mb-1">
+                            {t.catalog.eyebrowPublication}
+                          </span>
+                          <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+                            {t.catalog.titlePublication}
+                          </h2>
+                          <p className="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
+                            {t.catalog.subtitlePrep}{' '}
+                            <strong>{formatEuro(loyalty.publicationPrice)}</strong>{' '}
+                            <span className="text-slate-400">({formatAriaryApprox(loyalty.publicationPrice)})</span>{' '}
+                            {loyalty.discountPct > 0 ? `(${loyalty.label} -${loyalty.discountPct} %)` : ''}{' '}
+                            · <strong>{t.catalog.subtitleDirect}</strong> · {t.catalog.subtitleTransfers}
+                          </p>
+                        </div>
 
-                  <button
-                    onClick={() =>
-                      handleOpenDepositWithType(
-                        activeTab === 'autre' ? 'autre' : 'investissement'
-                      )
-                    }
-                    className="px-4 py-2.5 text-xs font-bold text-white bg-orange-600 rounded-xl hover:bg-orange-500 transition-colors flex items-center gap-2 shrink-0 self-start shadow-xs cursor-pointer"
-                  >
-                    <PlusCircle className="w-4 h-4" />
-                    <span>
-                      {t.catalog.depositInTab} (
-                      {activeTab === 'investissement'
-                        ? t.catalog.investLabel
-                        : activeTab === 'autre'
-                        ? t.catalog.otherLabel
-                        : t.catalog.newDossierLabel}
-                      )
-                    </span>
-                  </button>
-                </div>
-
-                {/* 2 Interactive Tab Selector Pills */}
-                <div className="flex flex-wrap items-center gap-2 mt-6 pt-5 border-t border-slate-100">
-                  <button
-                    onClick={() => setActiveTab('investissement')}
-                    className={`px-4 py-2 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
-                      activeTab === 'investissement'
-                        ? 'bg-emerald-700 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                    }`}
-                  >
-                    <PiggyBank className="w-3.5 h-3.5" />
-                    <span>
-                      {t.catalog.tabInvestBtn} (
-                      {dossiers.filter((d) => d.type === 'investissement').length})
-                    </span>
-                  </button>
-
-                  <button
-                    onClick={() => setActiveTab('autre')}
-                    className={`px-4 py-2 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
-                      activeTab === 'autre'
-                        ? 'bg-orange-600 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                    }`}
-                  >
-                    <FolderOpen className="w-3.5 h-3.5" />
-                    <span>
-                      {t.catalog.tabOtherBtn} ({dossiers.filter((d) => d.type === 'autre').length})
-                    </span>
-                  </button>
-
-                  <button
-                    onClick={() => setActiveTab('explorer')}
-                    className="px-3 py-2 text-xs font-medium rounded-xl transition-all cursor-pointer text-slate-500 hover:text-slate-800"
-                  >
-                    {t.catalog.allBtn} ({dossiers.length})
-                  </button>
-                </div>
-              </div>
+                        <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start md:self-center">
+                          <button
+                            onClick={() => handleOpenDepositWithType('investissement')}
+                            className="px-4 py-2.5 text-xs font-bold text-white bg-orange-600 rounded-xl hover:bg-orange-500 transition-colors flex items-center gap-2 shadow-xs cursor-pointer"
+                          >
+                            <PlusCircle className="w-4 h-4" />
+                            <span>{t.catalog.depositPublicationBtn}</span>
+                          </button>
+                          <button
+                            onClick={handleStartGuidedDossier}
+                            className="px-4 py-2.5 text-xs font-bold text-emerald-900 bg-emerald-100 hover:bg-emerald-200 border border-emerald-200 rounded-xl transition-colors flex items-center gap-2 cursor-pointer"
+                          >
+                            <Sparkles className="w-4 h-4 text-emerald-700" />
+                            <span>{t.catalog.guidedPublicationBtn}</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
 
               {/* Search, Category, Status and Sorting */}
               <div className="bg-white/95 backdrop-blur-md rounded-xl border border-slate-200 p-3.5 mb-6 space-y-3 text-xs shadow-lg">
@@ -1011,22 +983,13 @@ export default function App() {
                     <Inbox className="w-6 h-6" />
                   </div>
                   <h3 className="text-base font-bold text-slate-900">
-                    {t.catalog.emptyTitlePrefix}{' '}
-                    {activeTab === 'investissement'
-                      ? t.catalog.investLabel
-                      : activeTab === 'autre'
-                      ? t.catalog.otherLabel
-                      : ''}
+                    {t.catalog.emptyPublicationTitle}
                   </h3>
                   <p className="text-xs text-slate-600 mt-2 leading-relaxed">
                     {t.catalog.emptyDesc}
                   </p>
                   <button
-                    onClick={() =>
-                      handleOpenDepositWithType(
-                        activeTab === 'autre' ? 'autre' : 'investissement'
-                      )
-                    }
+                    onClick={() => handleOpenDepositWithType('investissement')}
                     className="mt-5 px-5 py-2.5 text-xs font-bold text-white bg-orange-600 rounded-xl hover:bg-orange-500 transition-colors inline-flex items-center gap-2 shadow-xs cursor-pointer"
                   >
                     <PlusCircle className="w-4 h-4" />
@@ -1214,9 +1177,14 @@ export default function App() {
             <MadagascarBackdropEffect variant="simulator" />
             <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
               <FinanceCalculator
-                onOpenDepositWithParams={(type, amount, term) => {
-                  handleOpenDepositWithType(type, amount, term);
-                }}
+                isInvestor={currentUser.role === 'investisseur'}
+                onOpenDepositWithParams={
+                  currentUser.role === 'investisseur'
+                    ? undefined
+                    : (type, amount, term) => {
+                        handleOpenDepositWithType(type, amount, term);
+                      }
+                }
               />
             </div>
           </div>
@@ -1265,6 +1233,11 @@ export default function App() {
         dossier={contactDossier}
         currentUser={currentUser}
         initialThread={contactInitialThread}
+        ownerThreads={
+          contactDossier
+            ? creatorThreads.filter((th) => th.dossierId === contactDossier.id)
+            : []
+        }
         onClose={() => {
           setContactDossier(null);
           setContactInitialThread(null);

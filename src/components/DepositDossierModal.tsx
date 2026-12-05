@@ -21,7 +21,6 @@ import {
 import { getAuthHeaders } from '../firebase';
 import {
   COUNTRIES,
-  MADAGASCAR_CITIES,
   MADAGASCAR_REGIONS,
   NATIONALITIES,
 } from '../utils/locations';
@@ -111,7 +110,7 @@ export const DepositDossierModal: React.FC<DepositDossierModalProps> = ({
   const [projectCountry, setProjectCountry] = useState<string>('Madagascar');
   const [customProjectCountry, setCustomProjectCountry] = useState<string>('');
   const [projectRegion, setProjectRegion] = useState<string>(MADAGASCAR_REGIONS[0]);
-  const [projectCity, setProjectCity] = useState<string>('Antananarivo');
+  const [projectCity, setProjectCity] = useState<string>('');
   const [projectStage, setProjectStage] = useState<string>('En cours de structuration');
   const [legalStructure, setLegalStructure] = useState<string>('Particulier / Porteur de projet');
   const [ownContribution, setOwnContribution] = useState<number>(0);
@@ -135,7 +134,7 @@ export const DepositDossierModal: React.FC<DepositDossierModalProps> = ({
   const [customNationality, setCustomNationality] = useState('');
   const [country, setCountry] = useState(currentUser?.country || 'Madagascar');
   const [customCountry, setCustomCountry] = useState('');
-  const [city, setCity] = useState(currentUser?.city || 'Antananarivo');
+  const [city, setCity] = useState(currentUser?.city || '');
   const [postalCode, setPostalCode] = useState(currentUser?.postalCode || '');
   const [profession, setProfession] = useState(currentUser?.profession || 'Entrepreneur / Salarié');
   const [experienceYears, setExperienceYears] = useState<string>(
@@ -209,7 +208,7 @@ export const DepositDossierModal: React.FC<DepositDossierModalProps> = ({
       setProjectCountry('Madagascar');
       setCustomProjectCountry('');
       setProjectRegion(MADAGASCAR_REGIONS[0]);
-      setProjectCity('Antananarivo');
+      setProjectCity('');
       setTeamSize('');
       setTargetCustomers('');
       setExistingTraction('');
@@ -254,7 +253,7 @@ export const DepositDossierModal: React.FC<DepositDossierModalProps> = ({
             setCustomCountry(currentUser.country);
           }
         }
-        setCity((prev) => prev || currentUser.city || 'Antananarivo');
+        setCity((prev) => prev || currentUser.city || '');
         setPostalCode((prev) => prev || currentUser.postalCode || '');
         setProfession((prev) => prev || currentUser.profession || 'Entrepreneur / Salarié');
         if (typeof currentUser.experienceYears === 'number') {
@@ -502,12 +501,12 @@ export const DepositDossierModal: React.FC<DepositDossierModalProps> = ({
 
         const tabLabel =
           targetType === 'investissement'
-            ? 'Onglet 1 : Investissement'
-            : 'Onglet 2 : Autre sujet';
+            ? 'Financement de projet / Investissement'
+            : 'Autre besoin / Accompagnement solidaire';
 
         const redirectPrefix =
           previousType !== targetType
-            ? `Votre projet relève plutôt de ${tabLabel} — j'ai basculé automatiquement votre dossier sur cet onglet et sélectionné le domaine « ${targetCategory} ». `
+            ? `Votre projet relève plutôt de « ${tabLabel} » — j'ai ajusté la nature de votre dossier et sélectionné le domaine « ${targetCategory} ». `
             : '';
 
         setSolvaReply(
@@ -838,9 +837,9 @@ Ma demande : ${trimmed}`
       setCategory('Éducation & Formation');
       setProjectCountry('Madagascar');
       setProjectRegion(MADAGASCAR_REGIONS[0]);
-      setProjectCity('Antananarivo');
+      setProjectCity('');
       setTeamSize('4 personnes (2 fondateurs + 2 formateurs)');
-      setTargetCustomers('Jeunes diplômés, PME et familles d’Antananarivo');
+      setTargetCustomers('Jeunes diplômés, PME et familles');
       setExistingTraction('Local identifié, 25 pré-inscriptions déjà confirmées');
       setRepaymentOrExitPlan('Versement annuel de dividendes (15 %) et option de rachat des parts à 5 ans');
       setProjectStage('Prêt à lancer (devis signés)');
@@ -857,7 +856,7 @@ Ma demande : ${trimmed}`
         "Entrée au capital à hauteur de 15 % des parts en échange d'un apport de 15 000 € sans remboursement mensuel."
       );
       setContextStory(
-        "Porteur d'un projet structuré basé à Antananarivo avec apport personnel de 4 000 €, je recherche un associé investisseur entrant au capital à hauteur de 15 % des parts sociales."
+        "Porteur d'un projet structuré avec apport personnel de 4 000 €, je recherche un associé investisseur entrant au capital à hauteur de 15 % des parts sociales."
       );
       setGuaranteeType("Pacte d'associés enregistré, bilan trimestriel transparent et clause de suivi");
     } else if (presetKey === 'tresorerie') {
@@ -867,9 +866,9 @@ Ma demande : ${trimmed}`
       setCategory('Artisanat & BTP');
       setProjectCountry('Madagascar');
       setProjectRegion(MADAGASCAR_REGIONS[1]);
-      setProjectCity('Toamasina');
+      setProjectCity('');
       setTeamSize('6 artisans qualifiés');
-      setTargetCustomers('Promoteurs immobiliers, hôtels et particuliers côte Est');
+      setTargetCustomers('Promoteurs immobiliers, hôtels et particuliers');
       setExistingTraction('3 chantiers signés en cours pour 42 000 € de volume');
       setRepaymentOrExitPlan('Remboursement mensuel de 670 € issu des encaissements chantiers (MVola/virement)');
       setProjectStage('Activité déjà existante');
@@ -887,7 +886,7 @@ Ma demande : ${trimmed}`
         'Financement de matériel de chantier pour honorer de nouveaux contrats signés avec paiement des intérêts chaque mois.'
       );
       setContextStory(
-        "Artisan du bâtiment établi depuis 4 ans à Toamasina, activité rentable avec carnet de commandes plein. Délais bancaires trop longs, je sollicite un investisseur réactif."
+        "Artisan du bâtiment établi depuis 4 ans, activité rentable avec carnet de commandes plein. Délais bancaires trop longs, je sollicite un investisseur réactif."
       );
       setGuaranteeType('Nantissement de matériel professionnel & caution solidaire');
     } else {
@@ -897,7 +896,7 @@ Ma demande : ${trimmed}`
       setCategory('Particulier / Refinancement');
       setProjectCountry('Madagascar');
       setProjectRegion(MADAGASCAR_REGIONS[0]);
-      setProjectCity('Antananarivo');
+      setProjectCity('');
       setTeamSize('Porteur individuel');
       setTargetCustomers('Activité salariée et commerce familial complémentaire');
       setExistingTraction('Revenus mensuels stables vérifiables par fiches et relevés');
@@ -1046,7 +1045,7 @@ Ma demande : ${trimmed}`
           projectDetails: {
             projectCountry: resolvedProjectCountry || 'Madagascar',
             projectRegion: projectRegion.trim() || undefined,
-            projectCity: projectCity.trim() || city.trim() || 'Antananarivo',
+            projectCity: projectCity.trim() || city.trim() || 'Madagascar',
             projectStage,
             legalStructure,
             ownContribution: Number(ownContribution) || 0,
@@ -1063,9 +1062,9 @@ Ma demande : ${trimmed}`
           verifiedCompany,
           description:
             description ||
-            `Dossier classé dans l'onglet ${
-              type === 'investissement' ? 'Investissement' : 'Autre sujet'
-            } pour négociation directe avec des investisseurs.`,
+            `Dossier publié (${
+              type === 'investissement' ? 'Investissement / Projet' : 'Autre besoin / Solidaire'
+            }) pour négociation directe avec des investisseurs.`,
           contextStory:
             contextStory ||
             'Exposé complet de la situation financière, du besoin de fonds et des engagements proposés.',
@@ -1084,8 +1083,8 @@ Ma demande : ${trimmed}`
             pseudonym: applicantPseudonym || `${(applicantName || 'Membre').split(' ')[0]}_Solv`,
             nationality: resolvedNationality || 'Malagasy',
             country: resolvedCountry || 'Madagascar',
-            city: city || currentUser?.city || 'Antananarivo',
-            postalCode: postalCode || currentUser?.postalCode || '101',
+            city: city || currentUser?.city || 'Madagascar',
+            postalCode: postalCode || currentUser?.postalCode || '',
             profession,
             experienceYears: parsedExpYears,
             bioSummary: bioSummary.trim() || undefined,
@@ -1186,7 +1185,7 @@ Ma demande : ${trimmed}`
           question:
             'Expliquez en quelques mots votre besoin : SolvaSolution rédige votre titre et votre résumé d’accroche.',
           placeholder:
-            'Ex : Je cherche 15 000 € pour ouvrir un atelier à Antananarivo en échange de 15 % des parts...',
+            'Ex : Je cherche 15 000 € pour ouvrir un atelier en échange de 15 % des parts...',
           buttonLabel: 'Rédiger titre & résumé',
           writesText: true,
         }
@@ -1424,7 +1423,7 @@ Ma demande : ${trimmed}`
               </div>
 
               <label className="text-xs font-bold text-slate-800 block">
-                Sélectionnez l'onglet de classement pour votre dossier :
+                Précisez la nature de votre dossier (publié sur la page Publication) :
               </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1437,7 +1436,7 @@ Ma demande : ${trimmed}`
                   }`}
                 >
                   <span className="text-xs font-bold text-emerald-900 uppercase tracking-wider block mb-1">
-                    Onglet 1
+                    Nature 1 · Projet / Capital
                   </span>
                   <h4 className="text-sm font-bold text-slate-900">Investissement</h4>
                   <p className="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
@@ -1454,7 +1453,7 @@ Ma demande : ${trimmed}`
                   }`}
                 >
                   <span className="text-xs font-bold text-orange-900 uppercase tracking-wider block mb-1">
-                    Onglet 2
+                    Nature 2 · Solidaire / Sur-mesure
                   </span>
                   <h4 className="text-sm font-bold text-slate-900">Autre sujet</h4>
                   <p className="text-[11px] text-slate-600 mt-1.5 leading-relaxed">
@@ -1659,17 +1658,11 @@ Ma demande : ${trimmed}`
                     <input
                       type="text"
                       required
-                      list="deposit-project-cities"
                       value={projectCity}
                       onChange={(e) => setProjectCity(e.target.value)}
-                      placeholder="Antananarivo, Toamasina..."
+                      placeholder="Ville du projet..."
                       className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
-                    <datalist id="deposit-project-cities">
-                      {MADAGASCAR_CITIES.map((c) => (
-                        <option key={c} value={c} />
-                      ))}
-                    </datalist>
                   </div>
                 </div>
 
@@ -1695,7 +1688,7 @@ Ma demande : ${trimmed}`
                       type="text"
                       value={targetCustomers}
                       onChange={(e) => setTargetCustomers(e.target.value)}
-                      placeholder="Ex: Hôtels et restaurants de Nosy Be, particuliers..."
+                      placeholder="Ex: Hôtels et restaurants, particuliers..."
                       className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
                     />
                   </div>
@@ -2180,17 +2173,11 @@ Ma demande : ${trimmed}`
                     <input
                       type="text"
                       required
-                      list="deposit-residence-cities"
-                      placeholder="Antananarivo, Paris..."
+                      placeholder="Votre ville..."
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
                       className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
-                    <datalist id="deposit-residence-cities">
-                      {MADAGASCAR_CITIES.map((c) => (
-                        <option key={c} value={c} />
-                      ))}
-                    </datalist>
                   </div>
 
                   <div>
@@ -2200,7 +2187,7 @@ Ma demande : ${trimmed}`
                     <input
                       type="text"
                       required
-                      placeholder="101"
+                      placeholder="Code postal"
                       value={postalCode}
                       onChange={(e) => setPostalCode(e.target.value)}
                       className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 tabular-nums"
@@ -2246,7 +2233,7 @@ Ma demande : ${trimmed}`
                       maxLength={300}
                       value={bioSummary}
                       onChange={(e) => setBioSummary(e.target.value)}
-                      placeholder="Ex: Fondateur de 2 commerces à Antananarivo depuis 2019"
+                      placeholder="Ex: Fondateur de 2 commerces depuis 2019"
                       className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
                     />
                   </div>
@@ -2623,8 +2610,7 @@ Ma demande : ${trimmed}`
                       Frais uniques de publication en ligne
                     </span>
                     <h4 className="text-sm font-bold text-white">
-                      Mise en ligne dans l'onglet{' '}
-                      {type === 'investissement' ? 'Investissement' : 'Autre sujet'}
+                      Mise en ligne sur Publication ({type === 'investissement' ? 'Investissement' : 'Autre besoin'})
                     </h4>
                   </div>
                   <div className="text-left sm:text-right">

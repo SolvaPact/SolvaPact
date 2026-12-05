@@ -287,9 +287,11 @@ export interface InvoiceData {
 
 export type ActiveTab =
   | 'espace_investisseur'
+  | 'suivi_investisseur'
   | 'espace_demandeur'
   | 'decouverte'
   | 'explorer'
+  | 'publication'
   | 'investissement'
   | 'autre'
   | 'prendre_contact'

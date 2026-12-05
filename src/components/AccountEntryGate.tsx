@@ -19,7 +19,6 @@ import {
   COUNTRIES,
   INVESTOR_STRUCTURES,
   INVESTOR_TYPES,
-  MADAGASCAR_CITIES,
   NATIONALITIES,
 } from '../utils/locations';
 import {
@@ -77,8 +76,8 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({
   const [customNationality, setCustomNationality] = useState('');
   const [country, setCountry] = useState<string>('Madagascar');
   const [customCountry, setCustomCountry] = useState('');
-  const [city, setCity] = useState('Antananarivo');
-  const [postalCode, setPostalCode] = useState('101');
+  const [city, setCity] = useState('');
+  const [postalCode, setPostalCode] = useState('');
   const [phone, setPhone] = useState('');
   const [profession, setProfession] = useState('Investisseur / Prêteur privé');
   const [experienceYears, setExperienceYears] = useState<string>('');
@@ -92,7 +91,7 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({
   const [investorType, setInvestorType] = useState<string>(INVESTOR_TYPES[0]);
   const [investorFocus, setInvestorFocus] = useState('');
   const [investorTicketRange, setInvestorTicketRange] = useState('1 000 € - 25 000 €');
-  const [investorPreferredZones, setInvestorPreferredZones] = useState('Antananarivo, Tout Madagascar');
+  const [investorPreferredZones, setInvestorPreferredZones] = useState('Tout Madagascar & Diaspora');
   const [investorPreferredStructures, setInvestorPreferredStructures] = useState<string>(
     INVESTOR_STRUCTURES[4]
   );
@@ -134,7 +133,7 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({
         setCountry('Autre pays');
         setCustomCountry(ctry);
       }
-      setCity(existing.city || 'Antananarivo');
+      setCity(existing.city || '');
       setProfession(existing.profession || 'Investisseur / Prêteur privé');
       setExperienceYears(
         typeof existing.experienceYears === 'number' ? String(existing.experienceYears) : ''
@@ -147,7 +146,7 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({
       setInvestorFocus(existing.investorFocus || '');
       setInvestorTicketRange(existing.investorTicketRange || '1 000 € - 25 000 €');
       setInvestorPreferredZones(
-        existing.investorPreferredZones || 'Antananarivo, Tout Madagascar'
+        existing.investorPreferredZones || 'Tout Madagascar & Diaspora'
       );
       setInvestorPreferredStructures(
         existing.investorPreferredStructures || INVESTOR_STRUCTURES[4]
@@ -374,7 +373,7 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({
       return;
     }
     if (!city.trim()) {
-      setError('Veuillez renseigner votre ville (ex: Antananarivo, Toamasina...).');
+      setError('Veuillez renseigner votre ville.');
       return;
     }
     if (!phone.trim() || phone.replace(/\D/g, '').length < 8) {
@@ -590,7 +589,7 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({
           </label>
           <input
             type="text"
-            placeholder="Ex: Antananarivo, Toamasina..."
+            placeholder="Ex: Tout Madagascar, Diaspora..."
             value={investorPreferredZones}
             onChange={(e) => setInvestorPreferredZones(e.target.value)}
             className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
@@ -1014,9 +1013,7 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({
                       <select
                         value={country}
                         onChange={(e) => {
-                          const next = e.target.value;
-                          setCountry(next);
-                          if (next === 'Madagascar' && !city) setCity('Antananarivo');
+                          setCountry(e.target.value);
                         }}
                         className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
                       >
@@ -1045,7 +1042,7 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({
                       </label>
                       <input
                         type="text"
-                        list="entry-cities-list"
+                        placeholder="Votre ville..."
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
                         className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg"
@@ -1258,9 +1255,7 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({
                         <select
                           value={country}
                           onChange={(e) => {
-                            const next = e.target.value;
-                            setCountry(next);
-                            if (next === 'Madagascar' && !city) setCity('Antananarivo');
+                            setCountry(e.target.value);
                           }}
                           className="w-full pl-8 pr-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg"
                         >
@@ -1293,7 +1288,7 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({
                         <input
                           type="text"
                           required
-                          list="entry-cities-list"
+                          placeholder="Votre ville..."
                           value={city}
                           onChange={(e) => setCity(e.target.value)}
                           className="w-full pl-8 pr-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg"
@@ -1306,7 +1301,7 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({
                       </label>
                       <input
                         type="text"
-                        placeholder="101"
+                        placeholder="Code postal"
                         value={postalCode}
                         onChange={(e) => setPostalCode(e.target.value)}
                         className="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg tabular-nums"
@@ -1355,12 +1350,6 @@ export const AccountEntryGate: React.FC<AccountEntryGateProps> = ({
                   </button>
                 </form>
               )}
-
-              <datalist id="entry-cities-list">
-                {MADAGASCAR_CITIES.map((c) => (
-                  <option key={c} value={c} />
-                ))}
-              </datalist>
             </div>
           </div>
         </div>

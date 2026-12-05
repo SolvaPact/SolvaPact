@@ -8,14 +8,11 @@ import {
   TrendingUp,
   Search,
   Inbox,
-  PiggyBank,
-  FolderOpen,
   Settings2,
   Calculator,
   Send,
   ShieldCheck,
   ArrowRight,
-  Building2,
 } from 'lucide-react';
 
 interface InvestorWorkspaceViewProps {
@@ -48,7 +45,6 @@ export const InvestorWorkspaceView: React.FC<InvestorWorkspaceViewProps> = ({
   onOpenSimulator,
 }) => {
   const { t } = useLanguage();
-  const [typeFilter, setTypeFilter] = useState<'all' | 'investissement' | 'autre'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<
@@ -76,9 +72,6 @@ export const InvestorWorkspaceView: React.FC<InvestorWorkspaceViewProps> = ({
 
   const filteredDossiers = useMemo(() => {
     let list = dossiers;
-    if (typeFilter !== 'all') {
-      list = list.filter((d) => d.type === typeFilter);
-    }
     if (categoryFilter !== 'all') {
       list = list.filter((d) => d.category === categoryFilter);
     }
@@ -114,10 +107,8 @@ export const InvestorWorkspaceView: React.FC<InvestorWorkspaceViewProps> = ({
       const bPriority = b.isDiamondPriority || b.applicant.loyaltyTier === 'diamond' ? 1 : 0;
       return bPriority - aPriority;
     });
-  }, [dossiers, typeFilter, categoryFilter, statusFilter, amountRange, searchQuery, sortBy]);
+  }, [dossiers, categoryFilter, statusFilter, amountRange, searchQuery, sortBy]);
 
-  const investCount = dossiers.filter((d) => d.type === 'investissement').length;
-  const otherCount = dossiers.filter((d) => d.type === 'autre').length;
   const unreadDirect = incomingSubmissions.filter((s) => s.status === 'envoye').length;
   const totalVolume = dossiers.reduce((sum, d) => sum + d.amountRequested, 0);
 
@@ -258,53 +249,12 @@ export const InvestorWorkspaceView: React.FC<InvestorWorkspaceViewProps> = ({
           </section>
         )}
 
-        {/* Filter Bar + Category Switcher */}
+        {/* Filter Bar */}
         <section className="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-lg space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setTypeFilter('all')}
-                className={`px-4 py-2 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
-                  typeFilter === 'all'
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                <Building2 className="w-3.5 h-3.5" />
-                <span>Tous les projets ({dossiers.length})</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setTypeFilter('investissement')}
-                className={`px-4 py-2 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
-                  typeFilter === 'investissement'
-                    ? 'bg-emerald-700 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                <PiggyBank className="w-3.5 h-3.5" />
-                <span>
-                  {t.catalog.investLabel} ({investCount})
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setTypeFilter('autre')}
-                className={`px-4 py-2 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
-                  typeFilter === 'autre'
-                    ? 'bg-orange-600 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                <FolderOpen className="w-3.5 h-3.5" />
-                <span>
-                  {t.catalog.otherLabel} ({otherCount})
-                </span>
-              </button>
-            </div>
+            <h2 className="text-sm font-extrabold text-slate-900">
+              Projets publiés à Madagascar ({dossiers.length})
+            </h2>
 
             <span className="text-xs text-slate-500">
               <strong className="text-slate-900 tabular-nums">{filteredDossiers.length}</strong>{' '}

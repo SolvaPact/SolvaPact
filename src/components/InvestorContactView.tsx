@@ -821,7 +821,7 @@ export const InvestorContactView: React.FC<InvestorContactViewProps> = ({
                 </h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   {investors.length === 0
-                    ? "Les investisseurs qui acceptent la lettre de consentement lors de leur connexion apparaissent automatiquement ici. Vous pouvez aussi publier votre dossier dans l'onglet Investissements."
+                    ? "Les investisseurs qui acceptent la lettre de consentement lors de leur connexion apparaissent automatiquement ici. Vous pouvez aussi publier votre dossier dans l'onglet Publication."
                     : 'Modifiez votre recherche ou affichez toutes les villes pour voir tous les investisseurs disponibles.'}
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3 pt-2">

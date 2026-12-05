@@ -35,6 +35,7 @@ interface ContactCreatorModalProps {
   dossier: Dossier | null;
   currentUser: User | null;
   initialThread?: FirestoreNegotiationThread | null;
+  ownerThreads?: FirestoreNegotiationThread[];
   onClose: () => void;
 }
 
@@ -42,10 +43,14 @@ export const ContactCreatorModal: React.FC<ContactCreatorModalProps> = ({
   dossier,
   currentUser,
   initialThread = null,
+  ownerThreads = [],
   onClose,
 }) => {
   const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null);
   const [thread, setThread] = useState<FirestoreNegotiationThread | null>(initialThread);
+  const [selectedOwnerThreadId, setSelectedOwnerThreadId] = useState<string | null>(
+    initialThread?.id || null
+  );
   const [messages, setMessages] = useState<FirestoreNegotiationMessage[]>([]);
   const [messageText, setMessageText] = useState('');
   const [loadingThread, setLoadingThread] = useState(false);
@@ -59,6 +64,10 @@ export const ContactCreatorModal: React.FC<ContactCreatorModalProps> = ({
   const chatEndRef = useRef<HTMLDivElement | null>(null);
 
   useModalEscape(Boolean(dossier), onClose);
+
+  useEffect(() => {
+    setSelectedOwnerThreadId(initialThread?.id || null);
+  }, [dossier?.id, initialThread?.id]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -84,11 +93,20 @@ export const ContactCreatorModal: React.FC<ContactCreatorModalProps> = ({
         if (isOwner) {
           const info = await fetchOwnerPrivateContact(dossier.id);
           if (active && info) setOwnerPrivateInfo(info);
-          if (initialThread && active) {
-            setThread(initialThread);
-            unsub = subscribeToNegotiationMessages(initialThread.id, (msgs) => {
+          const targetThread =
+            initialThread ||
+            (selectedOwnerThreadId
+              ? ownerThreads.find((th) => th.id === selectedOwnerThreadId) || null
+              : ownerThreads[0] || null);
+
+          if (targetThread && active) {
+            setThread(targetThread);
+            unsub = subscribeToNegotiationMessages(targetThread.id, (msgs) => {
               if (active) setMessages(msgs);
             });
+          } else if (active) {
+            setThread(null);
+            setMessages([]);
           }
         } else {
           const createdOrExisting =
@@ -112,7 +130,15 @@ export const ContactCreatorModal: React.FC<ContactCreatorModalProps> = ({
       active = false;
       if (unsub) unsub();
     };
-  }, [dossier?.id, currentUser?.uid, dossier?.ownerUid, isOwner, initialThread?.id]);
+  }, [
+    dossier?.id,
+    currentUser?.uid,
+    dossier?.ownerUid,
+    isOwner,
+    initialThread?.id,
+    selectedOwnerThreadId,
+    ownerThreads.length,
+  ]);
 
   if (!dossier) return null;
 
@@ -196,7 +222,9 @@ export const ContactCreatorModal: React.FC<ContactCreatorModalProps> = ({
               Messagerie & Négociation directe SolvaPact
             </span>
             <h2 className="text-xl font-extrabold leading-tight">
-              Contacter {dossier.applicant.pseudonym}
+              {isOwner
+                ? 'Vos échanges sur ce dossier'
+                : `Contacter ${dossier.applicant.pseudonym}`}
             </h2>
             <p className="text-xs text-slate-300 mt-1 line-clamp-1">
               Dossier : {dossier.title} · {formatEuro(dossier.amountRequested)}
@@ -307,13 +335,59 @@ export const ContactCreatorModal: React.FC<ContactCreatorModalProps> = ({
             )}
           </div>
 
+          {/* Owner Multi-Thread Switcher or Empty State */}
+          {isOwner && ownerThreads.length > 1 && (
+            <div className="p-3 rounded-xl bg-orange-50 border border-orange-200 space-y-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-orange-800 block">
+                Investisseurs intéressés ({ownerThreads.length}) — Choisissez une conversation :
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {ownerThreads.map((th) => {
+                  const isActive = thread?.id === th.id;
+                  return (
+                    <button
+                      key={th.id}
+                      type="button"
+                      onClick={() => setSelectedOwnerThreadId(th.id)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-orange-600 text-white shadow-2xs'
+                          : 'bg-white text-slate-700 border border-orange-200 hover:bg-orange-100'
+                      }`}
+                    >
+                      {th.investorName}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {isOwner && !loadingThread && !thread && (
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed flex items-start gap-3">
+              <MessageSquare className="w-4 h-4 text-orange-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-slate-900">
+                  Ceci est votre propre dossier publié
+                </p>
+                <p className="mt-0.5 text-slate-600">
+                  Aucun investisseur n&apos;a encore ouvert de discussion sur ce dossier. Dès qu&apos;un investisseur cliquera sur « Négocier », la messagerie en direct apparaîtra ici et dans votre Espace Demandeur.
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Real-time Firestore Direct Chat */}
           {thread && (
             <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
               <div className="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 font-bold">
                   <MessageSquare className="w-4 h-4 text-orange-400" />
-                  <span>Messagerie directe sécurisée SolvaPact</span>
+                  <span>
+                    {isOwner
+                      ? `Discussion avec ${thread.investorName}`
+                      : 'Messagerie directe sécurisée SolvaPact'}
+                  </span>
                 </div>
                 {isOwner && !thread.sharedCreatorEmail && currentUser?.email && (
                   <button
@@ -336,7 +410,9 @@ export const ContactCreatorModal: React.FC<ContactCreatorModalProps> = ({
                   </div>
                 ) : messages.length === 0 ? (
                   <p className="text-xs text-slate-500 text-center py-4">
-                    Envoyez votre premier message ou proposition à {dossier.applicant.pseudonym}. Vos échanges sont enregistrés en temps réel.
+                    {isOwner
+                      ? `Répondez à ${thread.investorName} pour démarrer la négociation directe.`
+                      : `Envoyez votre premier message ou proposition à ${dossier.applicant.pseudonym}. Vos échanges sont enregistrés en temps réel.`}
                   </p>
                 ) : (
                   <>

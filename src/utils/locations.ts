@@ -22,31 +22,17 @@ export const COUNTRIES = [
   'Autre pays',
 ] as const;
 
-export const MADAGASCAR_CITIES = [
-  'Antananarivo',
-  'Toamasina',
-  'Antsirabe',
-  'Mahajanga',
-  'Fianarantsoa',
-  'Toliara',
-  'Antsiranana',
-  'Nosy Be',
-  'Sambava',
-  'Morondava',
-  'Diaspora / Autre',
-] as const;
-
 export const MADAGASCAR_REGIONS = [
-  'Analamanga (Antananarivo)',
-  'Atsinanana (Toamasina)',
-  'Vakinankaratra (Antsirabe)',
-  'Boeny (Mahajanga)',
-  'Diana (Nosy Be / Antsiranana)',
-  'Haute Matsiatra (Fianarantsoa)',
-  'Atsimo-Andrefana (Toliara)',
-  'SAVA (Sambava / Antalaha)',
+  'Analamanga',
+  'Atsinanana',
+  'Vakinankaratra',
+  'Boeny',
+  'Diana',
+  'Haute Matsiatra',
+  'Atsimo-Andrefana',
+  'SAVA',
   'Alaotra-Mangoro',
-  'Menabe (Morondava)',
+  'Menabe',
   'Autre région (Madagascar)',
   'Hors Madagascar / International',
 ] as const;

@@ -18,7 +18,6 @@ import {
   COUNTRIES,
   INVESTOR_STRUCTURES,
   INVESTOR_TYPES,
-  MADAGASCAR_CITIES,
   NATIONALITIES,
 } from '../utils/locations';
 import {
@@ -74,8 +73,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [customNationality, setCustomNationality] = useState('');
   const [country, setCountry] = useState<string>('Madagascar');
   const [customCountry, setCustomCountry] = useState('');
-  const [city, setCity] = useState('Antananarivo');
-  const [postalCode, setPostalCode] = useState('101');
+  const [city, setCity] = useState('');
+  const [postalCode, setPostalCode] = useState('');
   const [phone, setPhone] = useState('');
   const [profession, setProfession] = useState(
     defaultRole === 'investisseur' ? 'Investisseur / Prêteur privé' : 'Entrepreneur / Dirigeant'
@@ -93,7 +92,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [investorType, setInvestorType] = useState<string>(INVESTOR_TYPES[0]);
   const [investorFocus, setInvestorFocus] = useState('');
   const [investorTicketRange, setInvestorTicketRange] = useState('1 000 € - 25 000 €');
-  const [investorPreferredZones, setInvestorPreferredZones] = useState('Antananarivo, Tout Madagascar');
+  const [investorPreferredZones, setInvestorPreferredZones] = useState('Tout Madagascar & Diaspora');
   const [investorPreferredStructures, setInvestorPreferredStructures] = useState<string>(
     INVESTOR_STRUCTURES[4]
   );
@@ -144,7 +143,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             setCountry('Autre pays');
             setCustomCountry(ctry);
           }
-          setCity(existing.city || 'Antananarivo');
+          setCity(existing.city || '');
           setProfession(existing.profession || 'Investisseur / Prêteur privé');
           setExperienceYears(
             typeof existing.experienceYears === 'number' ? String(existing.experienceYears) : ''
@@ -157,7 +156,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           setInvestorFocus(existing.investorFocus || '');
           setInvestorTicketRange(existing.investorTicketRange || '1 000 € - 25 000 €');
           setInvestorPreferredZones(
-            existing.investorPreferredZones || 'Antananarivo, Tout Madagascar'
+            existing.investorPreferredZones || 'Tout Madagascar & Diaspora'
           );
           setInvestorPreferredStructures(
             existing.investorPreferredStructures || INVESTOR_STRUCTURES[4]
@@ -199,7 +198,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setExperienceYears('');
     setBioSummary('');
     setInvestorType(INVESTOR_TYPES[0]);
-    setInvestorPreferredZones('Antananarivo, Tout Madagascar');
+    setInvestorPreferredZones('Tout Madagascar & Diaspora');
     setInvestorPreferredStructures(INVESTOR_STRUCTURES[4]);
     setProfession(
       defaultRole === 'investisseur' ? 'Investisseur / Prêteur privé' : 'Entrepreneur / Dirigeant'
@@ -348,7 +347,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
     if (!city.trim()) {
-      setError('Veuillez renseigner votre ville (ex: Antananarivo, Toamasina...).');
+      setError('Veuillez renseigner votre ville.');
       return;
     }
     if (!phone.trim() || phone.replace(/\D/g, '').length < 8) {
@@ -560,7 +559,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </label>
           <input
             type="text"
-            placeholder="Ex: Antananarivo, Toamasina, Tout Madagascar"
+            placeholder="Ex: Tout Madagascar, Diaspora..."
             value={investorPreferredZones}
             onChange={(e) => setInvestorPreferredZones(e.target.value)}
             className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
@@ -592,7 +591,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <textarea
           rows={2}
           maxLength={600}
-          placeholder="Ex: Investisseur de la diaspora basé à Lyon, j'accompagne des projets sérieux à Antananarivo et Toamasina avec suivi transparent."
+          placeholder="Ex: Investisseur de la diaspora, j'accompagne des projets sérieux à Madagascar avec suivi transparent."
           value={investorBio}
           onChange={(e) => setInvestorBio(e.target.value)}
           className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
@@ -852,9 +851,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <select
                     value={country}
                     onChange={(e) => {
-                      const next = e.target.value;
-                      setCountry(next);
-                      if (next === 'Madagascar' && !city) setCity('Antananarivo');
+                      setCountry(e.target.value);
                     }}
                     className="w-full pl-8 pr-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
                   >
@@ -886,12 +883,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <MapPin className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
-                    list="auth-investor-cities"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    placeholder={
-                      country === 'Madagascar' ? 'Antananarivo, Toamasina...' : 'Paris, Lyon, Port-Louis...'
-                    }
+                    placeholder="Saisissez votre ville..."
                     className="w-full pl-8 pr-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
                   />
                 </div>
@@ -1120,9 +1114,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <select
                     value={country}
                     onChange={(e) => {
-                      const next = e.target.value;
-                      setCountry(next);
-                      if (next === 'Madagascar' && !city) setCity('Antananarivo');
+                      setCountry(e.target.value);
                     }}
                     className="w-full pl-8 pr-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                   >
@@ -1155,10 +1147,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <input
                     type="text"
                     required
-                    list="auth-investor-cities"
-                    placeholder={
-                      country === 'Madagascar' ? 'Antananarivo, Toamasina...' : 'Paris, Lyon, Port-Louis...'
-                    }
+                    placeholder="Saisissez votre ville..."
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     className="w-full pl-8 pr-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -1172,7 +1161,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </label>
                 <input
                   type="text"
-                  placeholder="101"
+                  placeholder="Code postal"
                   value={postalCode}
                   onChange={(e) => setPostalCode(e.target.value)}
                   className="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 tabular-nums"
@@ -1203,19 +1192,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <input
                   type="text"
                   maxLength={600}
-                  placeholder="Ex: Gérant d'atelier à Antananarivo depuis 5 ans..."
+                  placeholder="Ex: Gérant d'atelier depuis 5 ans..."
                   value={bioSummary}
                   onChange={(e) => setBioSummary(e.target.value)}
                   className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                 />
               </div>
             </div>
-
-            <datalist id="auth-investor-cities">
-              {MADAGASCAR_CITIES.map((c) => (
-                <option key={c} value={c} />
-              ))}
-            </datalist>
 
             {role === 'investisseur' && renderInvestorFieldsAndConsent()}
 

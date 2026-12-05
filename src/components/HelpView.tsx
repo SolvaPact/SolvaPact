@@ -55,14 +55,6 @@ interface AiChatMessage {
   isError?: boolean;
 }
 
-const STARTER_QUESTIONS = [
-  'Aide-moi à rédiger et structurer mon dossier',
-  'Quel onglet choisir pour ma situation ?',
-  'Combien coûte la publication d’un dossier ?',
-  'Comment fonctionne le Compte Fidélité (39,99 €) ?',
-  'Comment fonctionnent les paiements et accords sur SolvaPact ?',
-];
-
 export const HelpView: React.FC<HelpViewProps> = ({
   onNavigateToTab,
   currentUser,
@@ -489,7 +481,7 @@ export const HelpView: React.FC<HelpViewProps> = ({
             </button>
           </form>
 
-          {onStartGuidedDossier && (
+          {onStartGuidedDossier && currentUser?.role !== 'investisseur' && (
             <div className="px-4 py-3 bg-slate-950 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <span className="text-[11px] text-slate-300">
                 {t.help.guidedHint}
@@ -686,17 +678,48 @@ export const HelpView: React.FC<HelpViewProps> = ({
             </div>
           </div>
 
-          {/* Quick Shortcuts */}
+          {/* Quick Shortcuts (Role-aware) */}
           <div className="bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl p-5 shadow-xl space-y-2.5 text-xs">
             <h4 className="font-bold text-slate-900">Accès rapides :</h4>
-            <button
-              type="button"
-              onClick={() => onNavigateToTab('prendre_contact')}
-              className="w-full text-left p-2.5 rounded-lg hover:bg-orange-50 border border-orange-200/70 flex items-center justify-between text-orange-800 font-semibold cursor-pointer"
-            >
-              <span>Prendre contact &amp; Annuaire des investisseurs</span>
-              <ExternalLink className="w-3.5 h-3.5 text-orange-500" />
-            </button>
+            {currentUser?.role === 'investisseur' ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onNavigateToTab('espace_investisseur')}
+                  className="w-full text-left p-2.5 rounded-lg hover:bg-emerald-50 border border-emerald-200/70 flex items-center justify-between text-emerald-900 font-semibold cursor-pointer"
+                >
+                  <span>Espace Investisseur · Voir les projets à financer</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-emerald-600" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigateToTab('suivi_investisseur')}
+                  className="w-full text-left p-2.5 rounded-lg hover:bg-slate-50 border border-slate-100 flex items-center justify-between text-slate-700 font-medium cursor-pointer"
+                >
+                  <span>Dossiers reçus en direct &amp; Négociations</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onNavigateToTab('publication')}
+                  className="w-full text-left p-2.5 rounded-lg hover:bg-orange-50 border border-orange-200/70 flex items-center justify-between text-orange-800 font-semibold cursor-pointer"
+                >
+                  <span>Page Publication · Déposer et consulter les dossiers</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-orange-500" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigateToTab('prendre_contact')}
+                  className="w-full text-left p-2.5 rounded-lg hover:bg-slate-50 border border-slate-100 flex items-center justify-between text-slate-700 font-medium cursor-pointer"
+                >
+                  <span>Prendre contact &amp; Annuaire des investisseurs</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                </button>
+              </>
+            )}
             <button
               type="button"
               onClick={() => onNavigateToTab('decouverte')}

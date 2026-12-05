@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   EUR_TO_MGA_RATE,
   calculateMonthlyPayment,
@@ -23,13 +23,23 @@ import { useLanguage } from '../contexts/LanguageContext';
 
 interface FinanceCalculatorProps {
   onOpenDepositWithParams?: (type: 'investissement' | 'autre', amount: number, term: number) => void;
+  isInvestor?: boolean;
 }
 
 export const FinanceCalculator: React.FC<FinanceCalculatorProps> = ({
   onOpenDepositWithParams,
+  isInvestor = false,
 }) => {
   const { t } = useLanguage();
-  const [calcMode, setCalcMode] = useState<'financement' | 'investisseur'>('financement');
+  const [calcMode, setCalcMode] = useState<'financement' | 'investisseur'>(
+    isInvestor ? 'investisseur' : 'financement'
+  );
+
+  useEffect(() => {
+    if (isInvestor) {
+      setCalcMode('investisseur');
+    }
+  }, [isInvestor]);
 
   // 1. Financing state (no upper limit)
   const [principal, setPrincipal] = useState<number>(12000);

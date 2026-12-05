@@ -8,6 +8,7 @@ export interface Translations {
   languageName: string;
   header: {
     discover: string;
+    publication: string;
     investments: string;
     investmentsShort: string;
     otherTopics: string;
@@ -27,6 +28,7 @@ export interface Translations {
     investorRole: string;
     applicantRole: string;
     investorSpace: string;
+    investorDeals: string;
     applicantSpace: string;
     profileTooltip: string;
     switchLanguage: string;
@@ -158,6 +160,11 @@ export interface Translations {
     dossierShownSingular: string;
     dossierShownPlural: string;
     resetFilters: string;
+    eyebrowPublication: string;
+    titlePublication: string;
+    depositPublicationBtn: string;
+    guidedPublicationBtn: string;
+    emptyPublicationTitle: string;
     emptyTitlePrefix: string;
     emptyDesc: string;
     emptyBtn: string;
@@ -194,6 +201,8 @@ export interface Translations {
   discovery: {
     badgeOnboarding: string;
     badgeStandard: string;
+    badgeStandardInvestor: string;
+    badgeStandardApplicant: string;
     heroTrust1Title: string;
     heroTrust1Desc: string;
     heroTrust2Title: string;
@@ -201,6 +210,10 @@ export interface Translations {
     heroTrust3Title: string;
     heroTrust3Desc: string;
     accessDossiersBtn: string;
+    accessInvestorSpaceBtn: string;
+    accessApplicantSpaceBtn: string;
+    investorDealsBtn: string;
+    investorProfileBtn: string;
     prepFreeBtn: string;
     contactInvestorsBtn: string;
     sec1Eyebrow: string;
@@ -278,6 +291,7 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
     languageName: 'Français',
     header: {
       discover: 'Découvrir',
+      publication: 'Publication',
       investments: 'Investissements',
       investmentsShort: 'Invest.',
       otherTopics: 'Autres sujets',
@@ -297,12 +311,13 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       investorRole: 'Investisseur',
       applicantRole: 'Demandeur',
       investorSpace: 'Espace Investisseur',
+      investorDeals: 'Dossiers reçus & Suivi',
       applicantSpace: 'Espace Demandeur',
       profileTooltip: 'Modifier mon statut (Demandeur / Investisseur) et ma lettre de consentement',
       switchLanguage: 'Changer de langue',
     },
     hero: {
-      eyebrow: 'SolvaPact Madagascar · Antananarivo & Diaspora',
+      eyebrow: 'SolvaPact Madagascar & Diaspora',
       tagline: 'La rencontre directe entre vos projets à Madagascar et ceux qui peuvent agir.',
       subline1: 'Investissements, Parts Sociales & Prêts P2P',
       subline2: 'Autres sujets & Projets',
@@ -434,6 +449,11 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       dossierShownSingular: 'dossier affiché',
       dossierShownPlural: 'dossiers affichés',
       resetFilters: 'Réinitialiser les filtres',
+      eyebrowPublication: 'Publication de dossier · SolvaPact Madagascar',
+      titlePublication: 'Publier et consulter les dossiers en ligne',
+      depositPublicationBtn: 'Publier / Déposer un dossier',
+      guidedPublicationBtn: 'Créer avec SolvaSolution IA',
+      emptyPublicationTitle: 'Aucun dossier publié pour le moment',
       emptyTitlePrefix: "Aucun dossier dans l'onglet",
       emptyDesc:
         "Préparez votre dossier gratuitement avec SolvaSolution. Vous ne réglez 29,99 € (ou tarif réduit Fidélité) qu'au moment de la publication en ligne.",
@@ -463,7 +483,7 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
     footer: {
       newsTitle: 'SolvaPact Madagascar — Suivez nos actualités',
       newsDesc:
-        'Antananarivo, Toamasina, Antsirabe, Mahajanga et diaspora : découvrez nos annonces sur les réseaux sociaux et partagez vos retours.',
+        'Madagascar et diaspora : découvrez nos annonces sur les réseaux sociaux et partagez vos retours.',
       discoverLink: 'Découvrir le fonctionnement',
       helpLink: 'SolvaSolution IA & Contact (solvapact.vercel.app@gmail.com)',
       directDeal: 'Accord direct 100 % net',
@@ -473,22 +493,28 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
     discovery: {
       badgeOnboarding: 'Compte activé · Guide de confiance SolvaPact Madagascar',
       badgeStandard: 'Guide complet de confiance · 100 % dédié à Madagascar',
+      badgeStandardInvestor: 'Guide Investisseur · 100 % dédié à Madagascar',
+      badgeStandardApplicant: 'Guide Demandeur · 100 % dédié à Madagascar',
       heroTrust1Title: 'Ancrage 100 % Madagascar',
       heroTrust1Desc:
         'Projets locaux et diaspora malgache réunis sur un réseau dédié avec repères en Euro et Ariary (~Ar).',
       heroTrust2Title: 'Sérieux & pièces vérifiées',
       heroTrust2Desc:
         'Identité vérifiée, profil détaillé, coordonnées complètes et consentement signé des investisseurs pour rassurer chaque membre.',
-      heroTrust3Title: 'Canaux malgaches & diaspora',
+      heroTrust3Title: 'Transactions bancaires hors site',
       heroTrust3Desc:
-        'Règlements directs hors site convenus entre vous : MVola, Orange Money, Airtel Money, BNI, BOA ou virement SEPA.',
+        'Les transactions bancaires et règlements sont faits directement hors site entre les parties.',
       accessDossiersBtn: 'Accéder aux dossiers en ligne',
+      accessInvestorSpaceBtn: 'Accéder à mon Espace Investisseur',
+      accessApplicantSpaceBtn: 'Accéder à mon Espace Demandeur',
+      investorDealsBtn: 'Voir mes Dossiers reçus & Suivi',
+      investorProfileBtn: 'Configurer Mon profil Investisseur',
       prepFreeBtn: 'Préparer un dossier gratuitement',
       contactInvestorsBtn: 'Prendre contact (Investisseurs)',
-      sec1Eyebrow: '1. À quoi sert la plateforme ?',
-      sec1Title: 'Deux espaces dédiés selon votre situation',
-      sec2Eyebrow: '2. Comment fonctionne le dépôt et la négociation ?',
-      sec2Title: 'Préparation 100 % gratuite, paiement unique à la publication',
+      sec1Eyebrow: '1. À quoi sert votre espace ?',
+      sec1Title: 'Un parcours clair et dédié à votre profil',
+      sec2Eyebrow: '2. Comment fonctionne la plateforme ?',
+      sec2Title: 'Un fonctionnement direct, transparent et sans banque',
       openLoyaltyBtn: 'Ouvrir mon Compte Fidélité',
       enterSiteBtn: 'Accéder à SolvaPact Madagascar',
     },
@@ -502,7 +528,7 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       greetingAnon: "Bonjour, je suis SolvaSolution, l'assistant IA de SolvaPact. Que puis-je faire pour vous ?",
       starterQuestions: [
         'Aide-moi à rédiger et structurer mon dossier',
-        'Quel onglet choisir pour ma situation ?',
+        'Comment publier mon dossier dans Publication ?',
         'Combien coûte la publication d’un dossier ?',
         'Comment fonctionne le Compte Fidélité (39,99 €) ?',
         'Comment fonctionnent les paiements et accords sur SolvaPact ?',
@@ -570,6 +596,7 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
     languageName: 'English',
     header: {
       discover: 'Discover',
+      publication: 'Publish',
       investments: 'Investments',
       investmentsShort: 'Invest.',
       otherTopics: 'Other topics',
@@ -589,12 +616,13 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       investorRole: 'Investor',
       applicantRole: 'Applicant',
       investorSpace: 'Investor Space',
+      investorDeals: 'Received & Deals',
       applicantSpace: 'Applicant Space',
       profileTooltip: 'Update my role (Applicant / Investor) and consent letter',
       switchLanguage: 'Switch language',
     },
     hero: {
-      eyebrow: 'SolvaPact Madagascar · Antananarivo & Diaspora',
+      eyebrow: 'SolvaPact Madagascar & Diaspora',
       tagline: 'Connecting your Madagascar projects directly with people who can act.',
       subline1: 'Investments, Equity & P2P Loans',
       subline2: 'Other topics & Projects',
@@ -724,6 +752,11 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       dossierShownSingular: 'dossier shown',
       dossierShownPlural: 'dossiers shown',
       resetFilters: 'Reset filters',
+      eyebrowPublication: 'Dossier Publication · SolvaPact Madagascar',
+      titlePublication: 'Publish and browse live dossiers',
+      depositPublicationBtn: 'Publish / Submit a dossier',
+      guidedPublicationBtn: 'Build with SolvaSolution AI',
+      emptyPublicationTitle: 'No published dossiers yet',
       emptyTitlePrefix: 'No dossiers in the',
       emptyDesc:
         'Prepare your dossier for free with SolvaSolution. You only pay €29.99 (or your Loyalty discount rate) when publishing online.',
@@ -753,7 +786,7 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
     footer: {
       newsTitle: 'SolvaPact Madagascar — Follow our updates',
       newsDesc:
-        'Antananarivo, Toamasina, Antsirabe, Mahajanga and diaspora: follow our announcements on social media and share feedback.',
+        'Madagascar and diaspora: follow our announcements on social media and share feedback.',
       discoverLink: 'Discover how it works',
       helpLink: 'SolvaSolution AI & Contact (solvapact.vercel.app@gmail.com)',
       directDeal: '100% net direct agreement',
@@ -763,22 +796,28 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
     discovery: {
       badgeOnboarding: 'Account activated · SolvaPact Madagascar Trust Guide',
       badgeStandard: 'Complete Trust Guide · 100% Dedicated to Madagascar',
+      badgeStandardInvestor: 'Investor Guide · 100% Dedicated to Madagascar',
+      badgeStandardApplicant: 'Applicant Guide · 100% Dedicated to Madagascar',
       heroTrust1Title: '100% Anchored in Madagascar',
       heroTrust1Desc:
         'Local projects and the Malagasy diaspora brought together on a dedicated network with Euro and Ariary (~Ar) figures.',
       heroTrust2Title: 'Verified profiles & documents',
       heroTrust2Desc:
         'Verified identity, detailed profile, full contact details, and signed investor consent letters to build mutual trust.',
-      heroTrust3Title: 'Madagascar & diaspora payment rails',
+      heroTrust3Title: 'Off-site bank transactions',
       heroTrust3Desc:
-        'Direct off-site settlements agreed between parties: MVola, Orange Money, Airtel Money, BNI, BOA or SEPA wire.',
+        'All banking transactions and settlements are handled directly off-site between parties.',
       accessDossiersBtn: 'Browse live dossiers',
+      accessInvestorSpaceBtn: 'Enter my Investor Space',
+      accessApplicantSpaceBtn: 'Enter my Applicant Space',
+      investorDealsBtn: 'View Received Dossiers & Deals',
+      investorProfileBtn: 'Configure my Investor Profile',
       prepFreeBtn: 'Prepare a dossier for free',
       contactInvestorsBtn: 'Connect (Investors)',
-      sec1Eyebrow: '1. What is the platform for?',
-      sec1Title: 'Two dedicated spaces tailored to your needs',
-      sec2Eyebrow: '2. How do submission and negotiation work?',
-      sec2Title: '100% free preparation, single fee upon publication',
+      sec1Eyebrow: '1. How does your workspace help?',
+      sec1Title: 'A clear experience tailored to your profile',
+      sec2Eyebrow: '2. How does the platform work?',
+      sec2Title: 'Direct, transparent, and without banking intermediaries',
       openLoyaltyBtn: 'Open my Loyalty Account',
       enterSiteBtn: 'Enter SolvaPact Madagascar',
     },
@@ -792,7 +831,7 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       greetingAnon: 'Hello, I am SolvaSolution, the SolvaPact AI assistant. How can I help you today?',
       starterQuestions: [
         'Help me write and structure my dossier',
-        'Which tab should I choose for my project?',
+        'How do I publish my dossier in Publish?',
         'How much does publishing a dossier cost?',
         'How does the Loyalty Account (€39.99) work?',
         'How do payments and agreements work on SolvaPact?',
@@ -860,6 +899,7 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
     languageName: 'Malagasy',
     header: {
       discover: 'Fantaro',
+      publication: 'Famoahana',
       investments: 'Fampiasam-bola',
       investmentsShort: 'Fampiasam.',
       otherTopics: 'Lohahevitra hafa',
@@ -879,12 +919,13 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       investorRole: 'Mpampiasa vola',
       applicantRole: 'Mpangataka',
       investorSpace: 'Sehatra Mpampiasa vola',
+      investorDeals: 'Dosie voaray & Suivi',
       applicantSpace: 'Sehatra Mpangataka',
       profileTooltip: 'Hanova ny sata (Mpangataka / Mpampiasa vola) sy ny taratasy fanekena',
       switchLanguage: 'Hanova fiteny',
     },
     hero: {
-      eyebrow: 'SolvaPact Madagasikara · Antananarivo & Diaspora',
+      eyebrow: 'SolvaPact Madagasikara & Diaspora',
       tagline: 'Fifandraisana mivantana eo amin’ny tetikasanao eto Madagasikara sy ireo afaka manampy.',
       subline1: 'Fampiasam-bola, Petrabola & Findramam-bola',
       subline2: 'Lohahevitra hafa & Tetikasa',
@@ -1016,6 +1057,11 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       dossierShownSingular: 'dosie miseho',
       dossierShownPlural: 'dosie miseho',
       resetFilters: 'Hamerina ny sivana',
+      eyebrowPublication: 'Famoahana dosie · SolvaPact Madagasikara',
+      titlePublication: 'Mamoaka sy mijery ireo dosie an-tserasera',
+      depositPublicationBtn: 'Hamoaka / Handefa dosie',
+      guidedPublicationBtn: 'Miaraka amin’i SolvaSolution IA',
+      emptyPublicationTitle: 'Tsy mbola misy dosie navoaka',
       emptyTitlePrefix: 'Tsy misy dosie ato amin’ny sokajy',
       emptyDesc:
         'Omano maimaim-poana miaraka amin’i SolvaSolution ny dosienao. 29,99 € (na sarany mihena amin’ny Kaonty Fahatokiana) ihany no aloa rehefa hamoaka azy an-tserasera.',
@@ -1045,7 +1091,7 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
     footer: {
       newsTitle: 'SolvaPact Madagasikara — Araho ny vaovaonay',
       newsDesc:
-        'Antananarivo, Toamasina, Antsirabe, Mahajanga sy diaspora : araho ny vaovao ao amin’ny tambajotra sosialy ary zarao ny hevitrao.',
+        'Madagasikara sy diaspora : araho ny vaovao ao amin’ny tambajotra sosialy ary zarao ny hevitrao.',
       discoverLink: 'Fantaro ny fomba fiasa',
       helpLink: 'SolvaSolution IA & Fifandraisana (solvapact.vercel.app@gmail.com)',
       directDeal: 'Fifanarahana mivantana 100 %',
@@ -1055,22 +1101,28 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
     discovery: {
       badgeOnboarding: 'Kaonty mavitrika · Torolàlana fitokisana SolvaPact Madagasikara',
       badgeStandard: 'Torolàlana feno · Natao manokana ho an’i Madagasikara',
+      badgeStandardInvestor: 'Torolàlana Mpampiasa vola · Natao manokana ho an’i Madagasikara',
+      badgeStandardApplicant: 'Torolàlana Mpangataka · Natao manokana ho an’i Madagasikara',
       heroTrust1Title: '100 % ho an’i Madagasikara',
       heroTrust1Desc:
         'Tetikasa eto an-toerana sy diaspora malagasy tafavory ao anaty tambajotra iray misy sanda Euro sy Ariary (~Ar).',
       heroTrust2Title: 'Mombamomba & taratasy voamarina',
       heroTrust2Desc:
         'Mari-panamarinana mazava, mombamomba feno, adiresy ary taratasy fanekena nosoniavin’ny mpampiasa vola ho antoky ny fitokisana.',
-      heroTrust3Title: 'Fomba fandoavana eto Madagasikara',
+      heroTrust3Title: 'Fandoavana any amin’ny banky ivelan’ny tranonkala',
       heroTrust3Desc:
-        'Fandoavam-bola mivantana ivelan’ny tranonkala ifanarahana : MVola, Orange Money, Airtel Money, BNI, BOA na SEPA.',
+        'Ny fifanakalozana ara-banky rehetra dia atao mivantana ivelan’ny tranonkala eo amin’ny roa tonta.',
       accessDossiersBtn: 'Hijery ireo dosie an-tserasera',
+      accessInvestorSpaceBtn: 'Hiditra ao amin’ny Sehatra Mpampiasa vola',
+      accessApplicantSpaceBtn: 'Hiditra ao amin’ny Sehatra Mpangataka',
+      investorDealsBtn: 'Hijery ny Dosie voaray & Suivi',
+      investorProfileBtn: 'Hanamboatra ny Mombamomba ahy',
       prepFreeBtn: 'Hanomana dosie maimaim-poana',
       contactInvestorsBtn: 'Mifandraisa (Mpampiasa vola)',
       sec1Eyebrow: '1. Inona no asan’ity sehatra ity?',
-      sec1Title: 'Sokajy roa natokana araka ny toe-javatra misy anao',
-      sec2Eyebrow: '2. Ahoana ny fandefasana dosie sy fifampiraharahana?',
-      sec2Title: 'Fanomanana maimaim-poana 100 %, fandoavana indray mandeha rehefa mamoaka',
+      sec1Title: 'Lalana mazava natokana ho an’ny sokajinao',
+      sec2Eyebrow: '2. Ahoana ny fiasan’ny sehatra?',
+      sec2Title: 'Fomba fiasa mivantana, mangarahara tsy mila banky',
       openLoyaltyBtn: 'Hanokatra Kaonty Fahatokiana',
       enterSiteBtn: 'Hiditra ao amin’ny SolvaPact Madagasikara',
     },
@@ -1084,7 +1136,7 @@ const TRANSLATIONS: Record<AppLanguage, Translations> = {
       greetingAnon: 'Salama, izaho no SolvaSolution, mpanampy IA an’ny SolvaPact. Inona no azoko anampiana anao?',
       starterQuestions: [
         'Ampio aho hanoratra sy handrindra ny dosieko',
-        'Iza amin’ireo sokajy no tokony hofidiko?',
+        'Ahoana ny famoahana ny dosieko ao amin’ny Famoahana?',
         'Ohatrinona ny sarany raha hamoaka dosie?',
         'Ahoana ny fiasan’ny Kaonty Fahatokiana (39,99 €)?',
         'Ahoana ny fandoavana sy fifanarahana ato amin’ny SolvaPact?',

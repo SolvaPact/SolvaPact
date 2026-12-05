@@ -11,6 +11,7 @@ import {
   Send,
   TrendingUp,
   FolderPlus,
+  FileText,
 } from 'lucide-react';
 import solvapactLogo from '../assets/images/solvapact_logo_1793983769514.jpg';
 import { LoyaltyVerifiedBadge } from './LoyaltyVerifiedBadge';
@@ -29,6 +30,7 @@ interface HeaderProps {
   onOpenProfileSettings?: () => void;
   onOpenDailyReport?: () => void;
   unreadIncomingCount?: number;
+  applicantRepliesCount?: number;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -43,18 +45,21 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenProfileSettings,
   onOpenDailyReport,
   unreadIncomingCount = 0,
+  applicantRepliesCount = 0,
 }) => {
   const { t } = useLanguage();
-  const investissementCount = dossiers.filter((d) => d.type === 'investissement').length;
-  const autreCount = dossiers.filter((d) => d.type === 'autre').length;
+  const isInvestor = currentUser?.role === 'investisseur';
+  const isPublicationActive =
+    activeTab === 'publication' ||
+    activeTab === 'investissement' ||
+    activeTab === 'autre';
   const loyalty = getLoyaltyStatus(currentUser);
   const nameColorClass = getLoyaltyNameColorClass(loyalty.tier, false);
-  const homeTab: ActiveTab =
-    currentUser?.role === 'investisseur'
-      ? 'espace_investisseur'
-      : currentUser?.role === 'demandeur'
-      ? 'espace_demandeur'
-      : 'explorer';
+  const homeTab: ActiveTab = isInvestor
+    ? 'espace_investisseur'
+    : currentUser?.role === 'demandeur'
+    ? 'espace_demandeur'
+    : 'explorer';
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-orange-200/70">
@@ -96,123 +101,156 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Zone 2: Navigation Links */}
-          <nav className="hidden xl:flex items-center gap-3 text-xs font-medium text-slate-600">
-            {currentUser?.role === 'investisseur' ? (
-              <button
-                onClick={() => setActiveTab('espace_investisseur')}
-                className={`hover:text-emerald-800 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1 cursor-pointer ${
-                  activeTab === 'espace_investisseur'
-                    ? 'text-emerald-900 font-bold border-b-2 border-emerald-800'
-                    : ''
-                }`}
-              >
-                <TrendingUp className="w-3.5 h-3.5" />
-                <span>{t.header.investorSpace}</span>
-              </button>
-            ) : currentUser?.role === 'demandeur' ? (
-              <button
-                onClick={() => setActiveTab('espace_demandeur')}
-                className={`hover:text-orange-600 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1 cursor-pointer ${
-                  activeTab === 'espace_demandeur'
-                    ? 'text-orange-600 font-bold border-b-2 border-orange-600'
-                    : ''
-                }`}
-              >
-                <FolderPlus className="w-3.5 h-3.5" />
-                <span>{t.header.applicantSpace}</span>
-              </button>
-            ) : null}
+          <nav className="hidden xl:flex items-center gap-4 text-xs font-medium text-slate-600">
+            {isInvestor ? (
+              <>
+                <button
+                  onClick={() => setActiveTab('espace_investisseur')}
+                  className={`hover:text-emerald-800 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1.5 cursor-pointer ${
+                    activeTab === 'espace_investisseur'
+                      ? 'text-emerald-900 font-bold border-b-2 border-emerald-800'
+                      : ''
+                  }`}
+                >
+                  <TrendingUp className="w-3.5 h-3.5" />
+                  <span>{t.header.investorSpace}</span>
+                </button>
 
-            <button
-              onClick={() => setActiveTab('decouverte')}
-              className={`hover:text-emerald-800 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1 cursor-pointer ${
-                activeTab === 'decouverte'
-                  ? 'text-emerald-900 font-bold border-b-2 border-emerald-800'
-                  : ''
-              }`}
-            >
-              <Compass className="w-3.5 h-3.5" />
-              <span>{t.header.discover}</span>
-            </button>
+                <button
+                  onClick={() => setActiveTab('suivi_investisseur')}
+                  className={`hover:text-emerald-800 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1.5 cursor-pointer ${
+                    activeTab === 'suivi_investisseur'
+                      ? 'text-emerald-900 font-bold border-b-2 border-emerald-800'
+                      : ''
+                  }`}
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{t.header.investorDeals}</span>
+                  {unreadIncomingCount > 0 && (
+                    <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-orange-600 text-white text-[10px] font-bold leading-tight tabular-nums">
+                      {unreadIncomingCount}
+                    </span>
+                  )}
+                </button>
 
-            <button
-              onClick={() => setActiveTab('investissement')}
-              className={`hover:text-emerald-800 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1 cursor-pointer ${
-                activeTab === 'investissement'
-                  ? 'text-emerald-900 font-bold border-b-2 border-emerald-800'
-                  : ''
-              }`}
-            >
-              <span>{t.header.investments}</span>
-              <span className="text-[11px] text-emerald-700 font-mono tabular-nums">
-                ({investissementCount})
-              </span>
-            </button>
+                <button
+                  onClick={() => setActiveTab('decouverte')}
+                  className={`hover:text-emerald-800 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1.5 cursor-pointer ${
+                    activeTab === 'decouverte'
+                      ? 'text-emerald-900 font-bold border-b-2 border-emerald-800'
+                      : ''
+                  }`}
+                >
+                  <Compass className="w-3.5 h-3.5" />
+                  <span>{t.header.discover}</span>
+                </button>
 
-            <button
-              onClick={() => setActiveTab('autre')}
-              className={`hover:text-orange-600 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1 cursor-pointer ${
-                activeTab === 'autre'
-                  ? 'text-orange-600 font-bold border-b-2 border-orange-600'
-                  : ''
-              }`}
-            >
-              <span>{t.header.otherTopics}</span>
-              <span className="text-[11px] text-orange-600 font-mono tabular-nums">
-                ({autreCount})
-              </span>
-            </button>
+                {onOpenProfileSettings && (
+                  <button
+                    type="button"
+                    onClick={onOpenProfileSettings}
+                    className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1.5 cursor-pointer"
+                  >
+                    {t.header.myProfile}
+                  </button>
+                )}
 
-            <button
-              onClick={() => setActiveTab('prendre_contact')}
-              className={`hover:text-orange-600 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1 cursor-pointer ${
-                activeTab === 'prendre_contact'
-                  ? 'text-orange-600 font-bold border-b-2 border-orange-600'
-                  : ''
-              }`}
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>{t.header.connect}</span>
-              {unreadIncomingCount > 0 && (
-                <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-orange-600 text-white text-[10px] font-bold leading-tight tabular-nums">
-                  {unreadIncomingCount}
-                </span>
-              )}
-            </button>
+                <button
+                  onClick={() => setActiveTab('aide')}
+                  className={`hover:text-emerald-800 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1.5 cursor-pointer ${
+                    activeTab === 'aide'
+                      ? 'text-emerald-800 font-bold border-b-2 border-emerald-800'
+                      : 'text-slate-600'
+                  }`}
+                >
+                  <HelpCircle className="w-3.5 h-3.5" />
+                  <span>{t.header.helpAi}</span>
+                </button>
+              </>
+            ) : (
+              <>
+                {currentUser?.role === 'demandeur' && (
+                  <button
+                    onClick={() => setActiveTab('espace_demandeur')}
+                    className={`hover:text-orange-600 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1 cursor-pointer ${
+                      activeTab === 'espace_demandeur'
+                        ? 'text-orange-600 font-bold border-b-2 border-orange-600'
+                        : ''
+                    }`}
+                  >
+                    <FolderPlus className="w-3.5 h-3.5" />
+                    <span>{t.header.applicantSpace}</span>
+                    {applicantRepliesCount > 0 && (
+                      <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-orange-600 text-white text-[10px] font-bold leading-tight tabular-nums">
+                        {applicantRepliesCount}
+                      </span>
+                    )}
+                  </button>
+                )}
 
-            <button
-              onClick={() => setActiveTab('simulateur')}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1.5 cursor-pointer ${
-                activeTab === 'simulateur'
-                  ? 'text-slate-900 font-semibold border-b-2 border-slate-900'
-                  : ''
-              }`}
-            >
-              {t.header.simulator}
-            </button>
+                <button
+                  onClick={() => setActiveTab('decouverte')}
+                  className={`hover:text-emerald-800 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1 cursor-pointer ${
+                    activeTab === 'decouverte'
+                      ? 'text-emerald-900 font-bold border-b-2 border-emerald-800'
+                      : ''
+                  }`}
+                >
+                  <Compass className="w-3.5 h-3.5" />
+                  <span>{t.header.discover}</span>
+                </button>
 
-            <button
-              onClick={() => setActiveTab('mes_dossiers')}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1.5 cursor-pointer ${
-                activeTab === 'mes_dossiers'
-                  ? 'text-slate-900 font-semibold border-b-2 border-slate-900'
-                  : ''
-              }`}
-            >
-              {t.header.myDossiers}
-            </button>
+                <button
+                  onClick={() => setActiveTab('publication')}
+                  className={`hover:text-orange-600 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1 cursor-pointer ${
+                    isPublicationActive
+                      ? 'text-orange-600 font-bold border-b-2 border-orange-600'
+                      : ''
+                  }`}
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>{t.header.publication}</span>
+                  <span className="text-[11px] text-orange-600 font-mono tabular-nums">
+                    ({dossiers.length})
+                  </span>
+                </button>
 
-            <button
-              onClick={() => setActiveTab('aide')}
-              className={`hover:text-emerald-800 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1 cursor-pointer ${
-                activeTab === 'aide'
-                  ? 'text-emerald-800 font-bold border-b-2 border-emerald-800'
-                  : 'text-slate-600'
-              }`}
-            >
-              <HelpCircle className="w-3.5 h-3.5" />
-              <span>{t.header.helpAi}</span>
-            </button>
+                <button
+                  onClick={() => setActiveTab('prendre_contact')}
+                  className={`hover:text-orange-600 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1 cursor-pointer ${
+                    activeTab === 'prendre_contact'
+                      ? 'text-orange-600 font-bold border-b-2 border-orange-600'
+                      : ''
+                  }`}
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{t.header.connect}</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveTab('simulateur')}
+                  className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1.5 cursor-pointer ${
+                    activeTab === 'simulateur'
+                      ? 'text-slate-900 font-semibold border-b-2 border-slate-900'
+                      : ''
+                  }`}
+                >
+                  {t.header.simulator}
+                </button>
+
+                <button
+                  onClick={() => setActiveTab('aide')}
+                  className={`hover:text-emerald-800 transition-colors whitespace-nowrap shrink-0 py-1.5 flex items-center gap-1 cursor-pointer ${
+                    activeTab === 'aide'
+                      ? 'text-emerald-800 font-bold border-b-2 border-emerald-800'
+                      : 'text-slate-600'
+                  }`}
+                >
+                  <HelpCircle className="w-3.5 h-3.5" />
+                  <span>{t.header.helpAi}</span>
+                </button>
+              </>
+            )}
           </nav>
 
           {/* Zone 3: Primary Action + Loyalty + Auth + Top-Right Language Switcher */}
@@ -223,7 +261,7 @@ export const Header: React.FC<HeaderProps> = ({
                   type="button"
                   onClick={onOpenProfileSettings}
                   title={t.header.profileTooltip}
-                  className="hidden sm:flex flex-col text-right text-xs px-2 py-1 rounded-xl hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-colors cursor-pointer"
+                  className="hidden sm:flex flex-col text-right text-xs px-2.5 py-1 rounded-xl hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-colors cursor-pointer"
                 >
                   {loyalty.active && loyalty.badgeTitle && (
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider leading-none mb-0.5">
@@ -239,7 +277,7 @@ export const Header: React.FC<HeaderProps> = ({
                     )}
                   </span>
                   <span className="text-[10px] text-slate-500 truncate max-w-[155px]">
-                    {currentUser.role === 'investisseur' ? t.header.investorRole : t.header.applicantRole} · {currentUser.city}
+                    {isInvestor ? t.header.investorRole : t.header.applicantRole} · {currentUser.city}
                   </span>
                 </button>
                 <button
@@ -273,27 +311,30 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
-            {/* Discreet Loyalty Account Button */}
-            <button
-              onClick={onOpenLoyalty}
-              className={`hidden sm:flex px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all items-center gap-1.5 shrink-0 shadow-2xs cursor-pointer ${
-                loyalty.active
-                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
-                  : 'bg-amber-500 text-slate-950 hover:bg-amber-400'
-              }`}
-            >
-              <Award className="w-3.5 h-3.5" />
-              <span>{t.header.loyaltyAccount}</span>
-            </button>
+            {/* Loyalty + Primary Dossier Action (Applicant-facing only) */}
+            {!isInvestor && (
+              <>
+                <button
+                  onClick={onOpenLoyalty}
+                  className={`hidden sm:flex px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all items-center gap-1.5 shrink-0 shadow-2xs cursor-pointer ${
+                    loyalty.active
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+                      : 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                  }`}
+                >
+                  <Award className="w-3.5 h-3.5" />
+                  <span>{t.header.loyaltyAccount}</span>
+                </button>
 
-            {/* Primary Action Button */}
-            <button
-              onClick={onOpenDeposit}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-orange-600 rounded-lg hover:bg-orange-500 transition-colors whitespace-nowrap shrink-0 shadow-sm cursor-pointer"
-            >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{t.header.depositDossier}</span>
-            </button>
+                <button
+                  onClick={onOpenDeposit}
+                  className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-orange-600 rounded-lg hover:bg-orange-500 transition-colors whitespace-nowrap shrink-0 shadow-sm cursor-pointer"
+                >
+                  <PlusCircle className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">{t.header.depositDossier}</span>
+                </button>
+              </>
+            )}
 
             {/* Top-Right Language Switcher (FR / EN / MG) */}
             <LanguageSwitcher />
@@ -303,119 +344,160 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Tablet / Mobile subbar */}
       <div className="xl:hidden flex items-center justify-start sm:justify-around overflow-x-auto thin-scrollbar border-t border-orange-100 px-2 py-1.5 bg-[#faf6f0] text-xs gap-1.5">
-        {currentUser?.role === 'investisseur' ? (
-          <button
-            onClick={() => setActiveTab('espace_investisseur')}
-            className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${
-              activeTab === 'espace_investisseur'
-                ? 'font-bold text-emerald-900 border-b-2 border-emerald-900'
-                : 'text-slate-600'
-            }`}
-          >
-            {t.header.investorSpace}
-          </button>
-        ) : currentUser?.role === 'demandeur' ? (
-          <button
-            onClick={() => setActiveTab('espace_demandeur')}
-            className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${
-              activeTab === 'espace_demandeur'
-                ? 'font-bold text-orange-600 border-b-2 border-orange-600'
-                : 'text-slate-600'
-            }`}
-          >
-            {t.header.applicantSpace}
-          </button>
-        ) : null}
+        {isInvestor ? (
+          <>
+            <button
+              onClick={() => setActiveTab('espace_investisseur')}
+              className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${
+                activeTab === 'espace_investisseur'
+                  ? 'font-bold text-emerald-900 border-b-2 border-emerald-900'
+                  : 'text-slate-600'
+              }`}
+            >
+              {t.header.investorSpace}
+            </button>
+            <button
+              onClick={() => setActiveTab('suivi_investisseur')}
+              className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap flex items-center gap-1 cursor-pointer ${
+                activeTab === 'suivi_investisseur'
+                  ? 'font-bold text-emerald-900 border-b-2 border-emerald-900'
+                  : 'text-slate-600'
+              }`}
+            >
+              <span>{t.header.investorDeals}</span>
+              {unreadIncomingCount > 0 && (
+                <span className="px-1.5 rounded-full bg-orange-600 text-white text-[10px] font-bold">
+                  {unreadIncomingCount}
+                </span>
+              )}
+            </button>
+            <button
+              onClick={() => setActiveTab('decouverte')}
+              className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${
+                activeTab === 'decouverte'
+                  ? 'font-bold text-emerald-900 border-b-2 border-emerald-900'
+                  : 'text-slate-600'
+              }`}
+            >
+              {t.header.discover}
+            </button>
+            {onOpenProfileSettings && (
+              <button
+                onClick={onOpenProfileSettings}
+                className="min-h-[36px] py-1 px-2.5 whitespace-nowrap text-slate-700 font-semibold cursor-pointer"
+              >
+                {t.header.myProfile}
+              </button>
+            )}
+            {onOpenDailyReport && (
+              <button
+                onClick={onOpenDailyReport}
+                className="min-h-[36px] py-1 px-2.5 whitespace-nowrap text-slate-800 font-bold cursor-pointer"
+              >
+                {t.header.reportShort}
+              </button>
+            )}
+            <button
+              onClick={() => setActiveTab('aide')}
+              className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${
+                activeTab === 'aide'
+                  ? 'font-bold text-emerald-800 border-b-2 border-emerald-800'
+                  : 'text-slate-600'
+              }`}
+            >
+              {t.header.helpAi}
+            </button>
+          </>
+        ) : (
+          <>
+            {currentUser?.role === 'demandeur' && (
+              <button
+                onClick={() => setActiveTab('espace_demandeur')}
+                className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap flex items-center gap-1 cursor-pointer ${
+                  activeTab === 'espace_demandeur'
+                    ? 'font-bold text-orange-600 border-b-2 border-orange-600'
+                    : 'text-slate-600'
+                }`}
+              >
+                <span>{t.header.applicantSpace}</span>
+                {applicantRepliesCount > 0 && (
+                  <span className="px-1.5 rounded-full bg-orange-600 text-white text-[10px] font-bold">
+                    {applicantRepliesCount}
+                  </span>
+                )}
+              </button>
+            )}
 
-        <button
-          onClick={() => setActiveTab('decouverte')}
-          className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${
-            activeTab === 'decouverte'
-              ? 'font-bold text-emerald-900 border-b-2 border-emerald-900'
-              : 'text-slate-600'
-          }`}
-        >
-          {t.header.discover}
-        </button>
-        <button
-          onClick={() => setActiveTab('investissement')}
-          className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${
-            activeTab === 'investissement'
-              ? 'font-bold text-emerald-900 border-b-2 border-emerald-900'
-              : 'text-slate-600'
-          }`}
-        >
-          {t.header.investmentsShort} ({investissementCount})
-        </button>
-        <button
-          onClick={() => setActiveTab('autre')}
-          className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${
-            activeTab === 'autre' ? 'font-bold text-orange-600 border-b-2 border-orange-600' : 'text-slate-600'
-          }`}
-        >
-          {t.header.otherTopicsShort} ({autreCount})
-        </button>
-        <button
-          onClick={() => setActiveTab('prendre_contact')}
-          className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap flex items-center gap-1 cursor-pointer ${
-            activeTab === 'prendre_contact'
-              ? 'font-bold text-orange-600 border-b-2 border-orange-600'
-              : 'text-slate-600'
-          }`}
-        >
-          <span>{t.header.connect}</span>
-          {unreadIncomingCount > 0 && (
-            <span className="px-1.5 rounded-full bg-orange-600 text-white text-[10px] font-bold">
-              {unreadIncomingCount}
-            </span>
-          )}
-        </button>
-        <button
-          onClick={() => setActiveTab('simulateur')}
-          className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${
-            activeTab === 'simulateur' ? 'font-bold text-slate-900 border-b-2 border-slate-900' : 'text-slate-600'
-          }`}
-        >
-          {t.header.simulator}
-        </button>
-        <button
-          onClick={() => setActiveTab('mes_dossiers')}
-          className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${
-            activeTab === 'mes_dossiers' ? 'font-bold text-slate-900 border-b-2 border-slate-900' : 'text-slate-600'
-          }`}
-        >
-          {t.header.myDossiers}
-        </button>
-        <button
-          onClick={onOpenLoyalty}
-          className="min-h-[36px] py-1 px-2.5 whitespace-nowrap text-amber-800 font-semibold cursor-pointer"
-        >
-          {t.header.loyaltyShort}
-        </button>
-        {currentUser && onOpenProfileSettings && (
-          <button
-            onClick={onOpenProfileSettings}
-            className="min-h-[36px] py-1 px-2.5 whitespace-nowrap text-slate-700 font-semibold cursor-pointer"
-          >
-            {t.header.myProfile}
-          </button>
+            <button
+              onClick={() => setActiveTab('decouverte')}
+              className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${
+                activeTab === 'decouverte'
+                  ? 'font-bold text-emerald-900 border-b-2 border-emerald-900'
+                  : 'text-slate-600'
+              }`}
+            >
+              {t.header.discover}
+            </button>
+            <button
+              onClick={() => setActiveTab('publication')}
+              className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${
+                isPublicationActive
+                  ? 'font-bold text-orange-600 border-b-2 border-orange-600'
+                  : 'text-slate-600'
+              }`}
+            >
+              {t.header.publication} ({dossiers.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('prendre_contact')}
+              className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap flex items-center gap-1 cursor-pointer ${
+                activeTab === 'prendre_contact'
+                  ? 'font-bold text-orange-600 border-b-2 border-orange-600'
+                  : 'text-slate-600'
+              }`}
+            >
+              <span>{t.header.connect}</span>
+            </button>
+            <button
+              onClick={() => setActiveTab('simulateur')}
+              className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${
+                activeTab === 'simulateur' ? 'font-bold text-slate-900 border-b-2 border-slate-900' : 'text-slate-600'
+              }`}
+            >
+              {t.header.simulator}
+            </button>
+            <button
+              onClick={onOpenLoyalty}
+              className="min-h-[36px] py-1 px-2.5 whitespace-nowrap text-amber-800 font-semibold cursor-pointer"
+            >
+              {t.header.loyaltyShort}
+            </button>
+            {currentUser && onOpenProfileSettings && (
+              <button
+                onClick={onOpenProfileSettings}
+                className="min-h-[36px] py-1 px-2.5 whitespace-nowrap text-slate-700 font-semibold cursor-pointer"
+              >
+                {t.header.myProfile}
+              </button>
+            )}
+            {onOpenDailyReport && (
+              <button
+                onClick={onOpenDailyReport}
+                className="min-h-[36px] py-1 px-2.5 whitespace-nowrap text-slate-800 font-bold cursor-pointer"
+              >
+                {t.header.reportShort}
+              </button>
+            )}
+            <button
+              onClick={() => setActiveTab('aide')}
+              className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${
+                activeTab === 'aide' ? 'font-bold text-emerald-800 border-b-2 border-emerald-800' : 'text-slate-600'
+              }`}
+            >
+              {t.header.helpAi}
+            </button>
+          </>
         )}
-        {onOpenDailyReport && (
-          <button
-            onClick={onOpenDailyReport}
-            className="min-h-[36px] py-1 px-2.5 whitespace-nowrap text-slate-800 font-bold cursor-pointer"
-          >
-            {t.header.reportShort}
-          </button>
-        )}
-        <button
-          onClick={() => setActiveTab('aide')}
-          className={`min-h-[36px] py-1 px-2.5 whitespace-nowrap cursor-pointer ${
-            activeTab === 'aide' ? 'font-bold text-emerald-800 border-b-2 border-emerald-800' : 'text-slate-600'
-          }`}
-        >
-          {t.header.helpAi}
-        </button>
       </div>
     </header>
   );

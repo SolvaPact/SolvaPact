@@ -85,7 +85,7 @@ export async function fetchUserProfile(uid: string): Promise<User | null> {
       experienceYears: typeof data.experienceYears === 'number' ? data.experienceYears : undefined,
       bioSummary: typeof data.bioSummary === 'string' && data.bioSummary ? data.bioSummary : undefined,
       role: data.role === 'investisseur' ? 'investisseur' : 'demandeur',
-      city: String(data.city || 'Antananarivo'),
+      city: String(data.city || 'Madagascar'),
       postalCode: typeof data.postalCode === 'string' ? data.postalCode : undefined,
       reasonForJoining: typeof data.reasonForJoining === 'string' ? data.reasonForJoining : undefined,
       createdAt: formatTimestampFr(data.createdAt),
@@ -145,7 +145,7 @@ export async function createOrSyncUserProfile(
     name: combinedName,
     email: clampStr(fbUser.email, 160),
     role: profileData.role === 'investisseur' ? 'investisseur' : 'demandeur',
-    city: clampStr(profileData.city, 80, 'Antananarivo'),
+    city: clampStr(profileData.city, 80, 'Madagascar'),
     loyaltyActive: isOwner ? true : false,
     loyaltyExp: isOwner ? DIAMOND_EXP_THRESHOLD : 0,
     diamondPublicationsCount: 0,
@@ -295,7 +295,7 @@ export async function syncInvestorDirectoryEntry(user: User): Promise<void> {
     const payload: Record<string, unknown> = {
       uid,
       displayName: clampStr(user.name, 120, 'Investisseur SolvaPact'),
-      city: clampStr(user.city, 80, 'Antananarivo'),
+      city: clampStr(user.city, 80, 'Madagascar'),
       contactEmail,
       loyaltyTier,
       consentGiven: true,
@@ -529,7 +529,7 @@ export function subscribeToPublicDossiers(
           applicant: (data.applicant as Dossier['applicant']) || {
             name: 'Membre SolvaPact',
             pseudonym: 'Membre',
-            city: 'Antananarivo',
+            city: 'Madagascar',
             profession: 'Membre',
             monthlyIncome: 0,
             existingCharges: 0,
@@ -579,7 +579,7 @@ export async function publishDossierToFirestore(
   const publicApplicant: Record<string, unknown> = {
     name: clampStr(dossier.applicant.pseudonym || dossier.applicant.name, 80, 'Membre'),
     pseudonym: clampStr(dossier.applicant.pseudonym, 60, 'Membre'),
-    city: clampStr(dossier.applicant.city, 80, 'Antananarivo'),
+    city: clampStr(dossier.applicant.city, 80, 'Madagascar'),
     postalCode: clampStr(dossier.applicant.postalCode, 16),
     profession: clampStr(dossier.applicant.profession, 100, 'Entrepreneur'),
     monthlyIncome: Math.max(0, Number(dossier.applicant.monthlyIncome) || 0),
@@ -997,6 +997,46 @@ export function subscribeToCreatorNegotiations(
   );
 }
 
+export function subscribeToInvestorNegotiations(
+  investorUid: string,
+  onThreads: (threads: FirestoreNegotiationThread[]) => void
+): Unsubscribe {
+  const cleanUid = sanitizeId(investorUid);
+  const q = query(collection(db, 'negotiations'), where('investorUid', '==', cleanUid));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const threads: FirestoreNegotiationThread[] = snap.docs.map((d) => {
+        const data = d.data() as Record<string, unknown>;
+        return {
+          id: d.id,
+          dossierId: String(data.dossierId || ''),
+          dossierTitle: String(data.dossierTitle || ''),
+          dossierType: data.dossierType === 'autre' ? 'autre' : 'investissement',
+          creatorUid: String(data.creatorUid || ''),
+          creatorPseudonym: String(data.creatorPseudonym || ''),
+          investorUid: String(data.investorUid || cleanUid),
+          investorName: String(data.investorName || 'Investisseur'),
+          sharedCreatorEmail:
+            typeof data.sharedCreatorEmail === 'string' ? data.sharedCreatorEmail : undefined,
+          sharedCreatorPhone:
+            typeof data.sharedCreatorPhone === 'string' ? data.sharedCreatorPhone : undefined,
+          status: (data.status as FirestoreNegotiationThread['status']) || 'active',
+          proposedAmount:
+            typeof data.proposedAmount === 'number' ? data.proposedAmount : undefined,
+          proposedTermMonths:
+            typeof data.proposedTermMonths === 'number' ? data.proposedTermMonths : undefined,
+          updatedAtLabel: formatTimestampFr(data.updatedAt),
+        };
+      });
+      onThreads(threads);
+    },
+    (err) => {
+      handleFirestoreError(err, OperationType.LIST, 'negotiations');
+    }
+  );
+}
+
 // --- Analytics & Daily Report (Firestore Persistence) ---
 export async function recordAnalyticsEventInFirestore(
   userId: string,
@@ -1118,7 +1158,7 @@ export function subscribeToInvestorDirectory(
           nationality:
             typeof data.nationality === 'string' && data.nationality ? data.nationality : undefined,
           country: typeof data.country === 'string' && data.country ? data.country : undefined,
-          city: String(data.city || 'Antananarivo'),
+          city: String(data.city || 'Madagascar'),
           profession:
             typeof data.profession === 'string' && data.profession ? data.profession : undefined,
           investorType:
@@ -1171,7 +1211,7 @@ export async function sendDirectDossierToInvestor(
     senderUid: cleanSenderUid,
     senderName: clampStr(payload.senderName, 120, 'Porteur de projet'),
     senderEmail: clampStr(payload.senderEmail, 160),
-    senderCity: clampStr(payload.senderCity, 80, 'Antananarivo'),
+    senderCity: clampStr(payload.senderCity, 80, 'Madagascar'),
     investorUid: sanitizeId(payload.investorUid),
     investorName: clampStr(payload.investorName, 120, 'Investisseur'),
     investorEmail: clampStr(payload.investorEmail, 160),
@@ -1241,7 +1281,7 @@ export function subscribeToDirectSubmissionsForUser(
         typeof data.senderCountry === 'string' && data.senderCountry
           ? data.senderCountry
           : undefined,
-      senderCity: String(data.senderCity || 'Antananarivo'),
+      senderCity: String(data.senderCity || 'Madagascar'),
       senderProfession:
         typeof data.senderProfession === 'string' && data.senderProfession
           ? data.senderProfession
@@ -1387,7 +1427,7 @@ export function subscribeToAllDirectSubmissionsForAdmin(
             typeof data.senderCountry === 'string' && data.senderCountry
               ? data.senderCountry
               : undefined,
-          senderCity: String(data.senderCity || 'Antananarivo'),
+          senderCity: String(data.senderCity || 'Madagascar'),
           senderProfession:
             typeof data.senderProfession === 'string' && data.senderProfession
               ? data.senderProfession
